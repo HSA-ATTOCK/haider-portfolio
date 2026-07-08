@@ -1,6 +1,7 @@
 "use client";
 
-import { useRef, useState, type MouseEvent } from "react";
+import { useEffect, useRef, useState, type MouseEvent, type TouchEvent } from "react";
+import { ScrollTrigger } from "gsap/ScrollTrigger";
 import {
   ExternalLink,
   Github,
@@ -22,6 +23,8 @@ import {
   MessageCircle,
   AlignLeft,
   KeyRound,
+  ChevronLeft,
+  ChevronRight,
   type LucideIcon,
 } from "lucide-react";
 import RevealOnScroll from "./RevealOnScroll";
@@ -225,7 +228,15 @@ const categories: Category[] = [
   "Utilities",
 ];
 
-function ProjectCard({ project, index }: { project: Project; index: number }) {
+function ProjectCard({
+  project,
+  index,
+  floating = true,
+}: {
+  project: Project;
+  index: number;
+  floating?: boolean;
+}) {
   const cardRef = useRef<HTMLDivElement>(null);
   const Icon = project.icon;
 
@@ -250,11 +261,15 @@ function ProjectCard({ project, index }: { project: Project; index: number }) {
     <RevealOnScroll delay={(index % 6) * 0.08} y={40} duration={0.7}>
       {/* Idle floating wrapper — keeps a continuous bob so the grid never feels static */}
       <div
-        className="animate-float h-full"
-        style={{
-          animationDelay: `${(index % 6) * 0.35}s`,
-          animationDuration: `${5.5 + (index % 3) * 0.6}s`,
-        }}
+        className={floating ? "animate-float h-full" : "h-full"}
+        style={
+          floating
+            ? {
+                animationDelay: `${(index % 6) * 0.35}s`,
+                animationDuration: `${5.5 + (index % 3) * 0.6}s`,
+              }
+            : undefined
+        }
       >
         <div
           ref={cardRef}
@@ -343,9 +358,36 @@ function ProjectCard({ project, index }: { project: Project; index: number }) {
 
 export default function Projects() {
   const [active, setActive] = useState<Category>("Featured");
+  const [slide, setSlide] = useState(0);
+  const touchStartX = useRef<number | null>(null);
 
   const visibleProjects =
     active === "Featured" ? projects.filter((p) => p.featured) : projects.filter((p) => p.category === active);
+
+  useEffect(() => {
+    setSlide(0);
+    // Switching tabs changes this section's height (fewer/more cards),
+    // which shifts everything below it (Contact, Footer). Refresh
+    // ScrollTrigger so those sections' reveal animations still fire
+    // at the right scroll position instead of staying stuck at opacity:0.
+    const raf = requestAnimationFrame(() => ScrollTrigger.refresh());
+    return () => cancelAnimationFrame(raf);
+  }, [active]);
+
+  const total = visibleProjects.length;
+  const goPrev = () => setSlide((s) => (s - 1 + total) % total);
+  const goNext = () => setSlide((s) => (s + 1) % total);
+
+  const handleTouchStart = (e: TouchEvent<HTMLDivElement>) => {
+    touchStartX.current = e.touches[0].clientX;
+  };
+  const handleTouchEnd = (e: TouchEvent<HTMLDivElement>) => {
+    if (touchStartX.current === null) return;
+    const delta = e.changedTouches[0].clientX - touchStartX.current;
+    if (delta > 50) goPrev();
+    else if (delta < -50) goNext();
+    touchStartX.current = null;
+  };
 
   return (
     <section id="portfolio" className="relative bg-surface py-28">
@@ -379,10 +421,68 @@ export default function Projects() {
           ))}
         </RevealOnScroll>
 
-        <div
-          key={active}
-          className="grid gap-8 md:grid-cols-2 lg:grid-cols-3"
-        >
+        {/* Mobile: one-at-a-time slider */}
+        <div key={active} className="md:hidden">
+          <div
+            className="relative z-10 overflow-x-hidden pb-2 pt-6"
+            onTouchStart={handleTouchStart}
+            onTouchEnd={handleTouchEnd}
+          >
+            <div
+              className="flex transition-transform duration-500 ease-out"
+              style={{ transform: `translateX(-${slide * 100}%)` }}
+            >
+              {visibleProjects.map((project, i) => (
+                <div key={project.title} className="w-full flex-shrink-0 px-0.5">
+                  <ProjectCard project={project} index={i} />
+                </div>
+              ))}
+            </div>
+          </div>
+
+          {total > 1 && (
+            <div className="mt-8 flex items-center justify-center gap-6">
+              <button
+                onClick={goPrev}
+                aria-label="Previous project"
+                className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full border border-white/10 text-gray-400 transition-all hover:-translate-x-0.5 hover:border-cyan-neon/60 hover:text-cyan-neon hover:shadow-glow-cyan"
+              >
+                <ChevronLeft size={20} />
+              </button>
+
+              <div className="flex flex-col items-center gap-2.5">
+                <span className="font-display text-xs uppercase tracking-[0.3em] text-cyan-neon">
+                  {String(slide + 1).padStart(2, "0")} / {String(total).padStart(2, "0")}
+                </span>
+                <div className="flex items-center gap-1.5">
+                  {visibleProjects.map((project, i) => (
+                    <button
+                      key={project.title}
+                      onClick={() => setSlide(i)}
+                      aria-label={`Go to project ${i + 1}`}
+                      className={`h-1.5 rounded-full transition-all duration-300 ${
+                        i === slide
+                          ? "w-6 bg-cyan-neon shadow-glow-cyan"
+                          : "w-1.5 bg-white/20 hover:bg-white/40"
+                      }`}
+                    />
+                  ))}
+                </div>
+              </div>
+
+              <button
+                onClick={goNext}
+                aria-label="Next project"
+                className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full border border-white/10 text-gray-400 transition-all hover:translate-x-0.5 hover:border-cyan-neon/60 hover:text-cyan-neon hover:shadow-glow-cyan"
+              >
+                <ChevronRight size={20} />
+              </button>
+            </div>
+          )}
+        </div>
+
+        {/* Tablet/desktop: full grid */}
+        <div key={`${active}-grid`} className="hidden gap-8 md:grid md:grid-cols-2 lg:grid-cols-3">
           {visibleProjects.map((project, i) => (
             <ProjectCard key={project.title} project={project} index={i} />
           ))}

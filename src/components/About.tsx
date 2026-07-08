@@ -23,8 +23,8 @@ export default function About() {
           </h2>
         </RevealOnScroll>
 
-        <div className="grid items-center gap-16 lg:grid-cols-2">
-          <RevealOnScroll y={40} className="relative mx-auto w-full max-w-md">
+        <div className="grid min-w-0 items-center gap-16 lg:grid-cols-2">
+          <RevealOnScroll y={40} className="relative mx-auto min-w-0 w-full max-w-md">
             <div className="relative">
               {/* Ambient glow behind the terminal */}
               <div className="absolute inset-0 -z-10 rounded-full bg-radial-fade blur-2xl" />
@@ -43,10 +43,11 @@ export default function About() {
                 </div>
 
                 {/* Code body */}
-                <div className="relative overflow-hidden px-6 py-6 font-mono text-[13px] leading-relaxed sm:text-sm">
+                <div className="relative overflow-hidden">
                   <div className="scan-line bg-gradient-to-b from-transparent via-cyan-neon/10 to-transparent" />
 
-                  <pre className="relative whitespace-pre">
+                  <div className="relative overflow-x-auto px-6 py-6 font-mono text-[11px] leading-relaxed sm:text-[13px]">
+                  <pre className="whitespace-pre">
                     <code>
                       <span className="text-violet-neon">const</span>{" "}
                       <span className="text-white">developer</span>{" "}
@@ -120,6 +121,7 @@ export default function About() {
                       </span>
                     </code>
                   </pre>
+                  </div>
                 </div>
 
                 {/* Status footer */}
@@ -133,7 +135,7 @@ export default function About() {
             </div>
           </RevealOnScroll>
 
-          <RevealOnScroll y={40} delay={0.1}>
+          <RevealOnScroll y={40} delay={0.1} className="min-w-0">
             <h3 className="font-display text-2xl font-semibold text-white sm:text-3xl">
               AI Automation Engineer &amp; Full-Stack Developer
             </h3>

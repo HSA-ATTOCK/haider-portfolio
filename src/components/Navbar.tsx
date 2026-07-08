@@ -52,12 +52,8 @@ export default function Navbar() {
           ))}
         </ul>
 
-        <a href="#contact" className="btn-neon hidden md:inline-flex">
-          Hire Me
-        </a>
-
         <button
-          className="text-white md:hidden"
+          className="-mr-2 flex h-10 w-10 shrink-0 items-center justify-center text-white md:hidden"
           onClick={() => setOpen((o) => !o)}
           aria-label="Toggle menu"
         >
@@ -77,13 +73,6 @@ export default function Navbar() {
               {link.label}
             </a>
           ))}
-          <a
-            href="#contact"
-            onClick={() => setOpen(false)}
-            className="btn-neon mt-2 justify-center"
-          >
-            Hire Me
-          </a>
         </div>
       )}
     </header>

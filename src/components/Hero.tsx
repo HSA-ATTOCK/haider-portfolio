@@ -104,7 +104,7 @@ export default function Hero() {
     <section
       id="home"
       ref={heroRef}
-      className="relative flex min-h-screen items-center overflow-hidden bg-void pt-28"
+      className="relative flex min-h-screen items-center overflow-hidden bg-void pt-20 lg:pt-28"
     >
       {/* Grid background */}
       <div className="absolute inset-0 bg-grid-pattern bg-grid opacity-40 [mask-image:radial-gradient(ellipse_at_center,black_10%,transparent_75%)]" />
@@ -123,8 +123,8 @@ export default function Hero() {
       />
 
       <div className="relative z-10 mx-auto grid w-full max-w-7xl items-center gap-14 px-6 lg:grid-cols-[1.05fr_0.95fr] lg:px-10">
-        <div className="relative z-30">
-          <div className="hero-line mb-4 inline-flex items-center gap-2 rounded-full border border-cyan-neon/30 bg-white/5 px-4 py-1.5 font-body text-xs uppercase tracking-[0.25em] text-cyan-neon">
+        <div className="relative z-30 order-2 -mt-20 text-center lg:order-1 lg:mt-0 lg:text-left">
+          <div className="hero-line mx-auto mb-4 hidden items-center gap-2 rounded-full border border-cyan-neon/30 bg-white/5 px-4 py-1.5 font-body text-xs uppercase tracking-[0.25em] text-cyan-neon lg:mx-0 lg:inline-flex">
             <span className="h-1.5 w-1.5 animate-pulse-glow rounded-full bg-cyan-neon shadow-glow-cyan" />
             Available for freelance work
           </div>
@@ -135,18 +135,18 @@ export default function Hero() {
             <span className="text-gradient">HAIDER</span>
           </h1>
 
-          <div className="hero-line mt-6 h-10 font-display text-xl text-cyan-neon sm:text-2xl">
+          <div className="hero-line mt-3 h-10 font-display text-xl text-cyan-neon sm:text-2xl lg:mt-6">
             {displayText}
             <span className="animate-pulse-glow">_</span>
           </div>
 
-          <p className="hero-line mt-6 max-w-2xl font-body text-base leading-relaxed text-gray-400 sm:text-lg">
+          <p className="hero-line mx-auto mt-3 max-w-2xl font-body text-base leading-relaxed text-gray-400 sm:text-lg lg:mx-0 lg:mt-6">
             I build intelligent automation systems and modern, responsive web
             applications with cutting-edge technologies — turning complex
             workflows into fast, scalable, production-ready products.
           </p>
 
-          <div className="hero-line mt-10 flex flex-wrap items-center gap-5">
+          <div className="hero-line mt-6 flex flex-wrap items-center justify-center gap-5 lg:mt-10 lg:justify-start">
             <a href="#contact" className="btn-neon">
               Hire Me
             </a>
@@ -155,7 +155,7 @@ export default function Hero() {
             </a>
           </div>
 
-          <div className="hero-line mt-12 flex items-center gap-5">
+          <div className="hero-line mt-6 flex items-center justify-center gap-5 lg:mt-12 lg:justify-start">
             {socials.map(({ icon: Icon, href, label }) => (
               <a
                 key={label}
@@ -169,9 +169,19 @@ export default function Hero() {
               </a>
             ))}
           </div>
+
+          <a
+            href="#about"
+            className="hero-line mt-8 flex flex-col items-center gap-2 text-gray-500 transition-colors hover:text-cyan-neon lg:hidden"
+          >
+            <span className="font-body text-[10px] uppercase tracking-[0.3em]">
+              Scroll
+            </span>
+            <ArrowDown className="animate-bounce" size={18} />
+          </a>
         </div>
 
-        <div className="hero-line relative z-10 mx-auto w-full max-w-lg">
+        <div className="hero-line relative z-10 order-1 mx-auto mt-6 w-full max-w-lg lg:order-2 lg:mt-0">
           <div className="relative aspect-[4/5] w-full overflow-hidden">
             <Image
               src="/profile.png"
@@ -193,7 +203,7 @@ export default function Hero() {
 
       <a
         href="#about"
-        className="absolute bottom-8 left-1/2 z-10 flex -translate-x-1/2 flex-col items-center gap-2 text-gray-500 transition-colors hover:text-cyan-neon"
+        className="absolute bottom-8 left-1/2 z-10 hidden -translate-x-1/2 flex-col items-center gap-2 text-gray-500 transition-colors hover:text-cyan-neon lg:flex"
       >
         <span className="font-body text-[10px] uppercase tracking-[0.3em]">
           Scroll

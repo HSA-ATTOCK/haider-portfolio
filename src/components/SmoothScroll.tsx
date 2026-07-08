@@ -40,8 +40,22 @@ export default function SmoothScroll({ children }: { children: React.ReactNode }
     };
     document.addEventListener("click", handleAnchorClick);
 
+    // Layout can shift after mount (web fonts swapping in, category tabs
+    // changing Projects' height, images finishing layout, etc.), which
+    // leaves ScrollTrigger's cached trigger positions stale — sections
+    // below the shift (Contact, Footer) can end up stuck hidden. Refresh
+    // at the moments most likely to cause that.
+    const refresh = () => ScrollTrigger.refresh();
+    window.addEventListener("load", refresh);
+    if (document.fonts && "ready" in document.fonts) {
+      document.fonts.ready.then(refresh).catch(() => {});
+    }
+    const safetyTimeout = setTimeout(refresh, 800);
+
     return () => {
       document.removeEventListener("click", handleAnchorClick);
+      window.removeEventListener("load", refresh);
+      clearTimeout(safetyTimeout);
       lenis.destroy();
       gsap.ticker.remove(raf);
     };
