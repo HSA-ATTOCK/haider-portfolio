@@ -4,9 +4,9 @@ import { Bot, Code2, Workflow, Sparkles } from "lucide-react";
 import RevealOnScroll from "./RevealOnScroll";
 
 const tags = [
-  { icon: Bot, label: "AI Automation" },
+  { icon: Bot, label: "AI Engineering" },
   { icon: Code2, label: "Full-Stack Development" },
-  { icon: Workflow, label: "n8n Workflows" },
+  { icon: Workflow, label: "Automation Solutions" },
   { icon: Sparkles, label: "React & Next.js" },
 ];
 
@@ -24,7 +24,10 @@ export default function About() {
         </RevealOnScroll>
 
         <div className="grid min-w-0 items-center gap-16 lg:grid-cols-2">
-          <RevealOnScroll y={40} className="relative mx-auto min-w-0 w-full max-w-md">
+          <RevealOnScroll
+            y={40}
+            className="relative mx-auto min-w-0 w-full max-w-md"
+          >
             <div className="relative">
               {/* Ambient glow behind the terminal */}
               <div className="absolute inset-0 -z-10 rounded-full bg-radial-fade blur-2xl" />
@@ -47,80 +50,84 @@ export default function About() {
                   <div className="scan-line bg-gradient-to-b from-transparent via-cyan-neon/10 to-transparent" />
 
                   <div className="relative overflow-x-auto px-6 py-6 font-mono text-[11px] leading-relaxed sm:text-[13px]">
-                  <pre className="whitespace-pre">
-                    <code>
-                      <span className="text-violet-neon">const</span>{" "}
-                      <span className="text-white">developer</span>{" "}
-                      <span className="text-gray-500">=</span>{" "}
-                      <span className="text-gray-500">{"{"}</span>
-                      {"\n"}
-                      {"  "}
-                      <span className="text-cyan-neon">name</span>
-                      <span className="text-gray-500">:</span>{" "}
-                      <span className="text-magenta-neon">
-                        &quot;Haider Sajjad Azmat&quot;
-                      </span>
-                      <span className="text-gray-500">,</span>
-                      {"\n"}
-                      {"  "}
-                      <span className="text-cyan-neon">role</span>
-                      <span className="text-gray-500">:</span>{" "}
-                      <span className="text-magenta-neon">
-                        &quot;AI Automation Engineer & Full-Stack
-                        Developer&quot;
-                      </span>
-                      <span className="text-gray-500">,</span>
-                      {"\n"}
-                      {"  "}
-                      <span className="text-cyan-neon">stack</span>
-                      <span className="text-gray-500">:</span>{" "}
-                      <span className="text-gray-500">[</span>
-                      <span className="text-magenta-neon">
-                        &quot;React&quot;
-                      </span>
-                      <span className="text-gray-500">,</span>{" "}
-                      <span className="text-magenta-neon">
-                        &quot;Next.js&quot;
-                      </span>
-                      <span className="text-gray-500">,</span>{" "}
-                      <span className="text-magenta-neon">
-                        &quot;Node.js&quot;
-                      </span>
-                      <span className="text-gray-500">,</span>{" "}
-                      <span className="text-magenta-neon">&quot;n8n&quot;</span>
-                      <span className="text-gray-500">],</span>
-                      {"\n"}
-                      {"  "}
-                      <span className="text-cyan-neon">focus</span>
-                      <span className="text-gray-500">:</span>{" "}
-                      <span className="text-gray-500">[</span>
-                      <span className="text-magenta-neon">
-                        &quot;Automation&quot;
-                      </span>
-                      <span className="text-gray-500">,</span>{" "}
-                      <span className="text-magenta-neon">
-                        &quot;AI Integrations&quot;
-                      </span>
-                      <span className="text-gray-500">],</span>
-                      {"\n"}
-                      {"  "}
-                      <span className="text-cyan-neon">available</span>
-                      <span className="text-gray-500">:</span>{" "}
-                      <span className="text-violet-neon">true</span>
-                      <span className="text-gray-500">,</span>
-                      {"\n"}
-                      <span className="text-gray-500">{"};"}</span>
-                      {"\n"}
-                      {"\n"}
-                      <span className="text-gray-600">
-                        {"// crafting intelligent systems, one workflow at a time"}
-                      </span>
-                      {"\n"}
-                      <span className="animate-pulse-glow text-cyan-neon">
-                        ▍
-                      </span>
-                    </code>
-                  </pre>
+                    <pre className="whitespace-pre">
+                      <code>
+                        <span className="text-violet-neon">const</span>{" "}
+                        <span className="text-white">developer</span>{" "}
+                        <span className="text-gray-500">=</span>{" "}
+                        <span className="text-gray-500">{"{"}</span>
+                        {"\n"}
+                        {"  "}
+                        <span className="text-cyan-neon">name</span>
+                        <span className="text-gray-500">:</span>{" "}
+                        <span className="text-magenta-neon">
+                          &quot;Haider Sajjad Azmat&quot;
+                        </span>
+                        <span className="text-gray-500">,</span>
+                        {"\n"}
+                        {"  "}
+                        <span className="text-cyan-neon">role</span>
+                        <span className="text-gray-500">:</span>{" "}
+                        <span className="text-magenta-neon">
+                          &quot;AI & Automation Engineer | Full-Stack
+                          Developer&quot;
+                        </span>
+                        <span className="text-gray-500">,</span>
+                        {"\n"}
+                        {"  "}
+                        <span className="text-cyan-neon">stack</span>
+                        <span className="text-gray-500">:</span>{" "}
+                        <span className="text-gray-500">[</span>
+                        <span className="text-magenta-neon">
+                          &quot;React&quot;
+                        </span>
+                        <span className="text-gray-500">,</span>{" "}
+                        <span className="text-magenta-neon">
+                          &quot;Next.js&quot;
+                        </span>
+                        <span className="text-gray-500">,</span>{" "}
+                        <span className="text-magenta-neon">
+                          &quot;Node.js&quot;
+                        </span>
+                        <span className="text-gray-500">,</span>{" "}
+                        <span className="text-magenta-neon">
+                          &quot;AI&quot;
+                        </span>
+                        <span className="text-gray-500">],</span>
+                        {"\n"}
+                        {"  "}
+                        <span className="text-cyan-neon">focus</span>
+                        <span className="text-gray-500">:</span>{" "}
+                        <span className="text-gray-500">[</span>
+                        <span className="text-magenta-neon">
+                          &quot;Automation&quot;
+                        </span>
+                        <span className="text-gray-500">,</span>{" "}
+                        <span className="text-magenta-neon">
+                          &quot;Artificial Intelligence&quot;
+                        </span>
+                        <span className="text-gray-500">],</span>
+                        {"\n"}
+                        {"  "}
+                        <span className="text-cyan-neon">available</span>
+                        <span className="text-gray-500">:</span>{" "}
+                        <span className="text-violet-neon">true</span>
+                        <span className="text-gray-500">,</span>
+                        {"\n"}
+                        <span className="text-gray-500">{"};"}</span>
+                        {"\n"}
+                        {"\n"}
+                        <span className="text-gray-600">
+                          {
+                            "// crafting intelligent systems & scalable web applications"
+                          }
+                        </span>
+                        {"\n"}
+                        <span className="animate-pulse-glow text-cyan-neon">
+                          ▍
+                        </span>
+                      </code>
+                    </pre>
                   </div>
                 </div>
 
@@ -137,25 +144,31 @@ export default function About() {
 
           <RevealOnScroll y={40} delay={0.1} className="min-w-0">
             <h3 className="font-display text-2xl font-semibold text-white sm:text-3xl">
-              AI Automation Engineer &amp; Full-Stack Developer
+              AI &amp; Automation Engineer | Full-Stack Developer
             </h3>
             <p className="mt-6 font-body leading-relaxed text-gray-400">
-              I&apos;m Haider Sajjad, an AI Automation Engineer and Full-Stack
-              Web Developer dedicated to building intelligent systems and clean,
-              responsive web applications. I specialize in workflow automation,
-              AI integrations, and end-to-end web development using technologies
-              like React, Next.js, Node.js, and Express.
+              I&apos;m Haider Sajjad, an AI Engineer, Automation Engineer, and
+              Full-Stack Web Developer focused on solving real-world business
+              problems with intelligent technology. I build AI-powered systems,
+              scalable automation workflows, and modern, responsive web
+              applications that help businesses improve efficiency, reduce
+              manual work, and accelerate growth.
             </p>
             <p className="mt-4 font-body leading-relaxed text-gray-400">
-              I design and deploy automated pipelines using tools like n8n,
-              connecting AI models, APIs, and business workflows to save time
-              and scale operations. My work spans from building custom AI
-              chatbots and automation platforms to full production web apps.
+              I specialize in AI integrations, business process automation, and
+              end-to-end web development using technologies like React, Next.js,
+              Node.js, and Express. I design and deploy intelligent workflows
+              with tools like n8n, connecting AI models, APIs, databases, and
+              business systems to automate repetitive processes, streamline
+              operations, and create smarter digital experiences.
             </p>
             <p className="mt-4 font-body leading-relaxed text-gray-400">
-              Whether automating complex processes or crafting intuitive
-              interfaces, I&apos;m committed to delivering solutions that are
-              technically sound, efficient, and built to last.
+              From AI-powered solutions and intelligent systems to automated
+              business workflows and production-ready web applications, I focus
+              on applying AI and automation where they can create the greatest
+              business impact. My goal is to turn complex challenges into
+              intelligent, scalable, and reliable solutions that save time,
+              improve operations, and drive business growth.
             </p>
 
             <div className="mt-8 grid grid-cols-2 gap-4">

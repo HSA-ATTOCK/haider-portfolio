@@ -7,7 +7,7 @@ import { Github, Linkedin, Briefcase, FileText, ArrowDown } from "lucide-react";
 import ParticleField from "./ParticleField";
 
 const roles = [
-  "AI Automation Engineer",
+  "AI Enigineer",
   "Full-Stack Web Developer",
   "Workflow Automation Architect",
   "React & Next.js Specialist",
@@ -27,7 +27,7 @@ const socials = [
   { icon: Github, href: "https://github.com/HSA-ATTOCK", label: "GitHub" },
   {
     icon: FileText,
-    href: "https://drive.google.com/file/d/1b8TqTcwSnbTcVcfCtfCKzfjAfYD_iskX/view?usp=drivesdk",
+    href: "https://docs.google.com/document/d/1EbMYiSdpon65gaUKmz0HZau-FlSlsi7H/view",
     label: "Resume",
   },
 ];
@@ -126,7 +126,7 @@ export default function Hero() {
         <div className="relative z-30 order-2 -mt-20 text-center lg:order-1 lg:mt-0 lg:text-left">
           <div className="hero-line mx-auto mb-4 hidden items-center gap-2 rounded-full border border-cyan-neon/30 bg-white/5 px-4 py-1.5 font-body text-xs uppercase tracking-[0.25em] text-cyan-neon lg:mx-0 lg:inline-flex">
             <span className="h-1.5 w-1.5 animate-pulse-glow rounded-full bg-cyan-neon shadow-glow-cyan" />
-            Available for freelance work
+            Available for work
           </div>
 
           <h1 className="hero-line font-display text-5xl font-bold leading-[1.05] text-white sm:text-6xl lg:text-8xl">
@@ -141,9 +141,10 @@ export default function Hero() {
           </div>
 
           <p className="hero-line mx-auto mt-3 max-w-2xl font-body text-base leading-relaxed text-gray-400 sm:text-lg lg:mx-0 lg:mt-6">
-            I build intelligent automation systems and modern, responsive web
-            applications with cutting-edge technologies — turning complex
-            workflows into fast, scalable, production-ready products.
+            I build intelligent AI solutions, business automation systems, and
+            modern full-stack web applications — solving complex business
+            problems with AI and scalable automation that drives efficiency,
+            growth, and real-world results.
           </p>
 
           <div className="hero-line mt-6 flex flex-wrap items-center justify-center gap-5 lg:mt-10 lg:justify-start">

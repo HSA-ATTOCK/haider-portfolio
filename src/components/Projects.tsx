@@ -1,6 +1,12 @@
 "use client";
 
-import { useEffect, useRef, useState, type MouseEvent, type TouchEvent } from "react";
+import {
+  useEffect,
+  useRef,
+  useState,
+  type MouseEvent,
+  type TouchEvent,
+} from "react";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
 import {
   ExternalLink,
@@ -11,6 +17,7 @@ import {
   MessageSquare,
   UserCheck,
   FileText,
+  FileSearch,
   CloudSun,
   HeartHandshake,
   ScrollText,
@@ -51,13 +58,34 @@ type Project = {
 
 const projects: Project[] = [
   {
+    title: "AI Financial Risk Analyzer",
+    desc: "An AI-powered financial analysis system that processes historical bank statements, extracts and analyzes key financial data, evaluates credit and financial risk, and generates structured assessments with recommended credit limits and actionable insights.",
+    tags: [
+      "AI Engineering",
+      "Python",
+      "Financial Analysis",
+      "LLM",
+      "Data Processing",
+    ],
+    icon: FileSearch,
+    category: "AI & Automation",
+    featured: true,
+  },
+  {
     title: "Web Automation Site",
     desc: "Platform providing web automation, custom site development, and productivity tools with React and Node.js.",
-    tags: ["React.js", "TypeScript", "Tailwind CSS", "Node.js", "Express", "Vercel"],
+    tags: [
+      "React.js",
+      "TypeScript",
+      "Tailwind CSS",
+      "Node.js",
+      "Express",
+      "Vercel",
+    ],
     live: "https://webautosolutions.co.uk/",
     icon: Bot,
     category: "AI & Automation",
-    featured: true,
+    // featured: true,
   },
   {
     title: "Neura Dialer",
@@ -73,7 +101,14 @@ const projects: Project[] = [
     title: "JK Networks",
     subtitle: "ISP Website",
     desc: "Next.js ISP site with TypeScript, Tailwind CSS, and server-side email handling.",
-    tags: ["Next.js", "TypeScript", "Tailwind CSS", "Node.js", "Nodemailer", "Vercel"],
+    tags: [
+      "Next.js",
+      "TypeScript",
+      "Tailwind CSS",
+      "Node.js",
+      "Nodemailer",
+      "Vercel",
+    ],
     live: "https://jknetworks.haidersajjad.com/",
     icon: Wifi,
     category: "Web Apps",
@@ -254,7 +289,8 @@ function ProjectCard({
   const handleMouseLeave = () => {
     const card = cardRef.current;
     if (!card) return;
-    card.style.transform = "perspective(900px) rotateX(0deg) rotateY(0deg) translateY(0px)";
+    card.style.transform =
+      "perspective(900px) rotateX(0deg) rotateY(0deg) translateY(0px)";
   };
 
   return (
@@ -305,7 +341,9 @@ function ProjectCard({
                 {project.subtitle}
               </p>
             )}
-            <p className="mt-3 font-body text-sm leading-relaxed text-gray-400">{project.desc}</p>
+            <p className="mt-3 font-body text-sm leading-relaxed text-gray-400">
+              {project.desc}
+            </p>
 
             <div className="mt-5 flex flex-wrap gap-2">
               {project.tags.slice(0, 4).map((tag) => (
@@ -362,7 +400,9 @@ export default function Projects() {
   const touchStartX = useRef<number | null>(null);
 
   const visibleProjects =
-    active === "Featured" ? projects.filter((p) => p.featured) : projects.filter((p) => p.category === active);
+    active === "Featured"
+      ? projects.filter((p) => p.featured)
+      : projects.filter((p) => p.category === active);
 
   useEffect(() => {
     setSlide(0);
@@ -400,12 +440,15 @@ export default function Projects() {
             Latest <span className="text-gradient">Projects</span>
           </h2>
           <p className="mx-auto mt-4 max-w-xl font-body text-gray-400">
-            {projects.length} projects spanning automation, AI tools,
-            full-stack apps, and design work.
+            {projects.length} projects spanning automation, AI tools, full-stack
+            apps, and design work.
           </p>
         </RevealOnScroll>
 
-        <RevealOnScroll delay={0.1} className="mb-12 flex flex-wrap justify-center gap-3">
+        <RevealOnScroll
+          delay={0.1}
+          className="mb-12 flex flex-wrap justify-center gap-3"
+        >
           {categories.map((cat) => (
             <button
               key={cat}
@@ -433,7 +476,10 @@ export default function Projects() {
               style={{ transform: `translateX(-${slide * 100}%)` }}
             >
               {visibleProjects.map((project, i) => (
-                <div key={project.title} className="w-full flex-shrink-0 px-0.5">
+                <div
+                  key={project.title}
+                  className="w-full flex-shrink-0 px-0.5"
+                >
                   <ProjectCard project={project} index={i} />
                 </div>
               ))}
@@ -452,7 +498,8 @@ export default function Projects() {
 
               <div className="flex flex-col items-center gap-2.5">
                 <span className="font-display text-xs uppercase tracking-[0.3em] text-cyan-neon">
-                  {String(slide + 1).padStart(2, "0")} / {String(total).padStart(2, "0")}
+                  {String(slide + 1).padStart(2, "0")} /{" "}
+                  {String(total).padStart(2, "0")}
                 </span>
                 <div className="flex items-center gap-1.5">
                   {visibleProjects.map((project, i) => (
@@ -482,7 +529,10 @@ export default function Projects() {
         </div>
 
         {/* Tablet/desktop: full grid */}
-        <div key={`${active}-grid`} className="hidden gap-8 md:grid md:grid-cols-2 lg:grid-cols-3">
+        <div
+          key={`${active}-grid`}
+          className="hidden gap-8 md:grid md:grid-cols-2 lg:grid-cols-3"
+        >
           {visibleProjects.map((project, i) => (
             <ProjectCard key={project.title} project={project} index={i} />
           ))}

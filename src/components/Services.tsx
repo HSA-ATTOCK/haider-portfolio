@@ -1,23 +1,23 @@
 "use client";
 
-import { Bot, Code2, Smartphone } from "lucide-react";
+import { BrainCircuit, Code2, Workflow } from "lucide-react";
 import RevealOnScroll from "./RevealOnScroll";
 
 const services = [
   {
-    icon: Bot,
-    title: "AI Automation",
-    desc: "Building intelligent automation pipelines using n8n, AI models, and APIs to streamline workflows, save time, and scale business operations efficiently.",
+    icon: BrainCircuit,
+    title: "AI Engineering",
+    desc: "Designing and building practical AI solutions tailored to real business needs, from intelligent systems and AI-powered applications to custom models and data-driven solutions that solve complex problems and create measurable business value.",
+  },
+  {
+    icon: Workflow,
+    title: "Automation Engineering",
+    desc: "Engineering intelligent business automation with tools like n8n, APIs, AI models, and custom workflows to eliminate repetitive work, streamline operations, reduce costs, and help businesses scale efficiently.",
   },
   {
     icon: Code2,
     title: "Web Development",
-    desc: "Custom website development using modern technologies like React, Next.js, Node.js, and MongoDB to create fast, secure, and scalable web applications.",
-  },
-  {
-    icon: Smartphone,
-    title: "Responsive Design",
-    desc: "Mobile-first responsive designs that adapt perfectly to all devices, ensuring optimal user experience across all screen sizes.",
+    desc: "Building modern, scalable web applications from frontend to backend using React, Next.js, Node.js, and databases, with a focus on performance, security, responsive experiences, and real-world business requirements.",
   },
 ];
 

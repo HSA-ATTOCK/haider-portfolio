@@ -42,7 +42,10 @@ export default function Contact() {
   const [formData, setFormData] = useState(EMPTY_FORM);
   const [errors, setErrors] = useState<Errors>({});
   const [isSubmitting, setIsSubmitting] = useState(false);
-  const [status, setStatus] = useState<{ success: boolean; message: string } | null>(null);
+  const [status, setStatus] = useState<{
+    success: boolean;
+    message: string;
+  } | null>(null);
 
   const validate = (data: typeof EMPTY_FORM) => {
     const errs: Errors = {};
@@ -60,7 +63,9 @@ export default function Contact() {
     return errs;
   };
 
-  const handleChange = (e: ChangeEvent<HTMLInputElement | HTMLTextAreaElement>) => {
+  const handleChange = (
+    e: ChangeEvent<HTMLInputElement | HTMLTextAreaElement>,
+  ) => {
     const { name, value } = e.target;
     setFormData((prev) => ({ ...prev, [name]: value }));
     if (errors[name as keyof Errors]) {
@@ -100,7 +105,10 @@ export default function Contact() {
     } catch (error) {
       setStatus({
         success: false,
-        message: error instanceof Error ? error.message : "Failed to send message. Please try again.",
+        message:
+          error instanceof Error
+            ? error.message
+            : "Failed to send message. Please try again.",
       });
     } finally {
       setIsSubmitting(false);
@@ -133,7 +141,7 @@ export default function Contact() {
                   Let&apos;s Build Something Exceptional
                 </h3>
                 <p className="mt-3 font-body text-sm leading-relaxed text-gray-400">
-                  Open to freelance projects, automation builds, and full-stack
+                  Open for work, ai solutions, automation builds, and full-stack
                   web development work. Reach out through any channel below.
                 </p>
               </div>
@@ -170,7 +178,11 @@ export default function Contact() {
                       : "border-red-400/40 bg-red-400/10 text-red-300"
                   }`}
                 >
-                  {status.success ? <CheckCircle2 size={16} /> : <AlertCircle size={16} />}
+                  {status.success ? (
+                    <CheckCircle2 size={16} />
+                  ) : (
+                    <AlertCircle size={16} />
+                  )}
                   {status.message}
                 </div>
               )}
@@ -187,7 +199,11 @@ export default function Contact() {
                       errors.name ? "border-red-400/60" : "border-white/10"
                     }`}
                   />
-                  {errors.name && <span className="font-body text-xs text-red-400">{errors.name}</span>}
+                  {errors.name && (
+                    <span className="font-body text-xs text-red-400">
+                      {errors.name}
+                    </span>
+                  )}
                 </div>
                 <div className="flex flex-col gap-1.5">
                   <input
@@ -200,7 +216,11 @@ export default function Contact() {
                       errors.email ? "border-red-400/60" : "border-white/10"
                     }`}
                   />
-                  {errors.email && <span className="font-body text-xs text-red-400">{errors.email}</span>}
+                  {errors.email && (
+                    <span className="font-body text-xs text-red-400">
+                      {errors.email}
+                    </span>
+                  )}
                 </div>
               </div>
 
@@ -216,7 +236,11 @@ export default function Contact() {
                       errors.phone ? "border-red-400/60" : "border-white/10"
                     }`}
                   />
-                  {errors.phone && <span className="font-body text-xs text-red-400">{errors.phone}</span>}
+                  {errors.phone && (
+                    <span className="font-body text-xs text-red-400">
+                      {errors.phone}
+                    </span>
+                  )}
                 </div>
                 <div className="flex flex-col gap-1.5">
                   <input
@@ -229,7 +253,11 @@ export default function Contact() {
                       errors.subject ? "border-red-400/60" : "border-white/10"
                     }`}
                   />
-                  {errors.subject && <span className="font-body text-xs text-red-400">{errors.subject}</span>}
+                  {errors.subject && (
+                    <span className="font-body text-xs text-red-400">
+                      {errors.subject}
+                    </span>
+                  )}
                 </div>
               </div>
 
@@ -244,10 +272,18 @@ export default function Contact() {
                     errors.message ? "border-red-400/60" : "border-white/10"
                   }`}
                 />
-                {errors.message && <span className="font-body text-xs text-red-400">{errors.message}</span>}
+                {errors.message && (
+                  <span className="font-body text-xs text-red-400">
+                    {errors.message}
+                  </span>
+                )}
               </div>
 
-              <button type="submit" disabled={isSubmitting} className="btn-neon justify-center">
+              <button
+                type="submit"
+                disabled={isSubmitting}
+                className="btn-neon justify-center"
+              >
                 {isSubmitting ? (
                   "Sending..."
                 ) : (
