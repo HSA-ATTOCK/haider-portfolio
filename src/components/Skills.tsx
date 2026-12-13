@@ -3,6 +3,7 @@
 import { useState } from "react";
 import RevealOnScroll from "./RevealOnScroll";
 import SkillGlobe from "./SkillGlobe";
+import ThinkingNetwork from "./three/ThinkingNetwork";
 
 const skillGroups: Record<string, string[]> = {
   "Front-end": ["HTML5", "CSS3", "JavaScript", "Tailwind CSS", "React", "Next.js"],
@@ -20,7 +21,7 @@ export default function Skills() {
 
   return (
     <section id="skills" className="relative bg-void py-28">
-      <div className="mx-auto max-w-5xl px-6 lg:px-10">
+      <div className="mx-auto max-w-7xl px-6 lg:px-10">
         <RevealOnScroll className="mb-14 text-center">
           <span className="font-body text-xs uppercase tracking-[0.4em] text-cyan-neon">
             Toolbox
@@ -47,10 +48,13 @@ export default function Skills() {
             ))}
           </div>
 
-          <SkillGlobe
-            skills={allSkills}
-            highlighted={active === ALL ? null : skillGroups[active]}
-          />
+          <div className="grid items-center lg:grid-cols-[0.85fr_1.15fr]">
+            <ThinkingNetwork signal={active} />
+            <SkillGlobe
+              skills={allSkills}
+              highlighted={active === ALL ? null : skillGroups[active]}
+            />
+          </div>
         </RevealOnScroll>
       </div>
     </section>

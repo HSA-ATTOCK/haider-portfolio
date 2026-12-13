@@ -4,6 +4,7 @@ import { useEffect, useRef } from "react";
 import Lenis from "lenis";
 import gsap from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
+import { setJump } from "./scrollControl";
 
 export default function SmoothScroll({ children }: { children: React.ReactNode }) {
   const lenisRef = useRef<Lenis | null>(null);
@@ -17,6 +18,9 @@ export default function SmoothScroll({ children }: { children: React.ReactNode }
       smoothWheel: true,
     });
     lenisRef.current = lenis;
+    setJump((el) =>
+      lenis.scrollTo(el, { offset: -60, immediate: true, force: true })
+    );
 
     lenis.on("scroll", ScrollTrigger.update);
 
@@ -28,6 +32,7 @@ export default function SmoothScroll({ children }: { children: React.ReactNode }
 
     // Smooth scroll for in-page anchor links
     const handleAnchorClick = (e: MouseEvent) => {
+      if (e.defaultPrevented) return; // the warp jump has this one
       const target = (e.target as HTMLElement).closest('a[href^="#"]');
       if (!target) return;
       const href = target.getAttribute("href");

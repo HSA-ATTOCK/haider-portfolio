@@ -1,5 +1,6 @@
 "use client";
 
+import BlockName from "./three/BlockName";
 import { Github, Linkedin, Briefcase, ArrowUp } from "lucide-react";
 
 const socials = [
@@ -13,7 +14,8 @@ const socials = [
 
 export default function Footer() {
   return (
-    <footer className="relative border-t border-white/10 bg-void py-10">
+    <footer className="relative border-t border-white/10 bg-void pb-10 pt-6">
+      <BlockName name="HAIDER" />
       <div className="mx-auto flex max-w-7xl flex-col items-center justify-between gap-6 px-6 sm:flex-row lg:px-10">
         <p className="font-body text-sm text-gray-500">
           © {new Date().getFullYear()} Haider Sajjad Azmat. All Rights Reserved.

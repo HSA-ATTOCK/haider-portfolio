@@ -5,17 +5,17 @@ const config: Config = {
   theme: {
     extend: {
       colors: {
-        void: "#05060a",
-        surface: "#0a0d16",
-        panel: "#0d1220",
+        void: "rgb(var(--void) / <alpha-value>)",
+        surface: "rgb(var(--surface) / <alpha-value>)",
+        panel: "rgb(var(--panel) / <alpha-value>)",
         cyan: {
-          neon: "#22e8f5",
+          neon: "rgb(var(--c1) / <alpha-value>)",
         },
         magenta: {
-          neon: "#ff2fd0",
+          neon: "rgb(var(--c3) / <alpha-value>)",
         },
         violet: {
-          neon: "#8b5cf6",
+          neon: "rgb(var(--c2) / <alpha-value>)",
         },
       },
       fontFamily: {
@@ -24,17 +24,17 @@ const config: Config = {
       },
       backgroundImage: {
         "grid-pattern":
-          "linear-gradient(rgba(34,232,245,0.08) 1px, transparent 1px), linear-gradient(90deg, rgba(34,232,245,0.08) 1px, transparent 1px)",
+          "linear-gradient(rgb(var(--c1)/0.08) 1px, transparent 1px), linear-gradient(90deg, rgb(var(--c1)/0.08) 1px, transparent 1px)",
         "radial-fade":
-          "radial-gradient(circle at center, rgba(34,232,245,0.15), transparent 70%)",
+          "radial-gradient(circle at center, rgb(var(--c1)/0.15), transparent 70%)",
       },
       backgroundSize: {
         grid: "48px 48px",
       },
       boxShadow: {
-        "glow-cyan": "0 0 20px rgba(34,232,245,0.55), 0 0 60px rgba(34,232,245,0.25)",
-        "glow-magenta": "0 0 20px rgba(255,47,208,0.55), 0 0 60px rgba(255,47,208,0.2)",
-        "glow-violet": "0 0 20px rgba(139,92,246,0.5), 0 0 60px rgba(139,92,246,0.2)",
+        "glow-cyan": "0 0 20px rgb(var(--c1)/0.55), 0 0 60px rgb(var(--c1)/0.25)",
+        "glow-magenta": "0 0 20px rgb(var(--c3)/0.55), 0 0 60px rgb(var(--c3)/0.2)",
+        "glow-violet": "0 0 20px rgb(var(--c2)/0.5), 0 0 60px rgb(var(--c2)/0.2)",
       },
       keyframes: {
         float: {

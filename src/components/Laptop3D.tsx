@@ -31,7 +31,7 @@ const code: Segment[] = [
   [");", "plain"],
 ];
 const total = code.reduce((sum, [text]) => sum + text.length, 0);
-const tones = { key: "text-cyan-neon", text: "text-[#ff8be6]", plain: "" };
+const tones = { key: "text-cyan-neon", text: "text-[color-mix(in_srgb,rgb(var(--c3))_55%,white)]", plain: "" };
 
 const CLOSED = -90;
 const OPEN = 12;

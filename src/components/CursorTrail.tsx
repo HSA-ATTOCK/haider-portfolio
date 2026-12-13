@@ -1,8 +1,9 @@
 "use client";
 
 import { useEffect, useRef } from "react";
+import { THEME_EVENT, themeColor } from "./theme";
 
-const COLORS = ["#22e8f5", "#8b5cf6", "#ff2fd0"];
+const TONES = ["cyan", "violet", "magenta"] as const;
 const LENGTH = 34;
 
 /** Neon trail behind the mouse. Skipped on touch screens and reduced motion. */
@@ -23,6 +24,12 @@ export default function CursorTrail() {
     let last = 0;
     let movedAt = 0;
 
+    let colors: string[] = [];
+    const readColors = () => {
+      colors = TONES.map(themeColor);
+    };
+    readColors();
+
     const resize = () => {
       canvas.width = window.innerWidth;
       canvas.height = window.innerHeight;
@@ -39,7 +46,7 @@ export default function CursorTrail() {
 
       g.globalCompositeOperation = "lighter";
       g.lineCap = "round";
-      COLORS.forEach((color, k) => {
+      colors.forEach((color, k) => {
         g.strokeStyle = color;
         for (let i = 1; i < trail.length; i++) {
           const fade = 1 - i / trail.length;
@@ -68,7 +75,7 @@ export default function CursorTrail() {
         s.x += s.vx * dt;
         s.y += s.vy * dt;
         g.globalAlpha = s.life;
-        g.fillStyle = COLORS[i % COLORS.length];
+        g.fillStyle = colors[i % colors.length];
         g.fillRect(s.x, s.y, 2.5, 2.5);
       }
       g.globalAlpha = 1;
@@ -99,10 +106,12 @@ export default function CursorTrail() {
 
     resize();
     window.addEventListener("resize", resize);
+    window.addEventListener(THEME_EVENT, readColors);
     window.addEventListener("pointermove", onMove, { passive: true });
     return () => {
       cancelAnimationFrame(frame);
       window.removeEventListener("resize", resize);
+      window.removeEventListener(THEME_EVENT, readColors);
       window.removeEventListener("pointermove", onMove);
     };
   }, []);

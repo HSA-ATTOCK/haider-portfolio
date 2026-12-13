@@ -7,8 +7,11 @@ A futuristic, animated Next.js portfolio (dark neon cyberpunk theme) built with:
 - **GSAP + ScrollTrigger** for scroll reveal animations
 - **Lenis** for buttery smooth scrolling
 - **lucide-react** for icons
-- **Three.js** scenes: hero particle core, morphing particles, automation workflow, scroll tunnel, liquid orb and contact wave grid (loaded only when near the screen, paused off screen)
-- CSS 3D effects: skills globe, hologram service cards, a revolving project ring, raised buttons and a laptop that opens with the scroll
+- **Three.js** scenes: hero particle core, morphing particles, automation workflow, scroll tunnel, liquid orb, contact wave grid, thinking network and block name (loaded only when near the screen, paused off screen)
+- **Particle portrait**: dots build the hero photo, then blend into the real one
+- **Colour switcher** with four themes, remembered between visits. Colours live in `src/app/globals.css` (CSS) and `src/components/theme.ts` (canvas and WebGL): change both
+- CSS 3D effects: skills globe, hologram service cards, a revolving project ring, raised buttons, an app that comes apart into its layers and a laptop that opens with the scroll
+- **Warp jump** between sections from the menu, and a paper plane when a contact message is sent
 - **Logo opening animation** on every page load (skipped for visitors who prefer reduced motion) and a light trail behind the mouse
 - A floating **AI assistant chat widget** with real webhook messaging + email transcripts
 - A **working contact form** that sends real emails via Nodemailer (Zoho SMTP)
@@ -58,6 +61,10 @@ src/
   components/
     Intro.tsx            # logo opening animation
     Navbar.tsx
+    ThemeSwitcher.tsx    # colour choices in the menu
+    theme.ts             # theme colours for canvas and WebGL
+    WarpJump.tsx         # star flight between sections
+    scrollControl.ts     # instant jumps for the warp
     Hero.tsx           # 3D particle core + decoding role text
     About.tsx
     Laptop3D.tsx         # laptop that opens with the scroll
@@ -66,6 +73,7 @@ src/
     automation.ts        # its steps, links and example leads
     Skills.tsx          # skill categories on a 3D globe
     Projects.tsx        # project list, shown on the 3D ring
+    AppLayers.tsx        # app that comes apart into layers
     Assistant.tsx        # liquid orb section that opens the chat
     Contact.tsx
     Button3D.tsx         # raised 3D button or link

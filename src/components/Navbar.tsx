@@ -2,6 +2,7 @@
 
 import { useEffect, useState } from "react";
 import { Menu, X } from "lucide-react";
+import ThemeSwitcher, { ThemeSwatches } from "./ThemeSwitcher";
 
 const links = [
   { label: "Home", href: "#home" },
@@ -26,7 +27,7 @@ export default function Navbar() {
     <header
       className={`fixed top-0 z-50 w-full transition-all duration-500 ${
         scrolled
-          ? "glass-panel py-3 shadow-[0_0_30px_rgba(34,232,245,0.08)]"
+          ? "glass-panel py-3 shadow-[0_0_30px_rgb(var(--c1)/0.08)]"
           : "bg-transparent py-6"
       }`}
     >
@@ -39,11 +40,12 @@ export default function Navbar() {
           HSA<span className="text-cyan-neon">.</span>
         </a>
 
-        <ul className="hidden items-center gap-10 md:flex">
+        <ul className="hidden items-center gap-5 md:flex lg:gap-10">
           {links.map((link) => (
             <li key={link.href}>
               <a
                 href={link.href}
+                data-warp
                 className="group relative font-body text-sm uppercase tracking-widest text-gray-300 transition-colors hover:text-cyan-neon"
               >
                 {link.label}
@@ -51,6 +53,9 @@ export default function Navbar() {
               </a>
             </li>
           ))}
+          <li>
+            <ThemeSwitcher />
+          </li>
         </ul>
 
         <button
@@ -68,12 +73,16 @@ export default function Navbar() {
             <a
               key={link.href}
               href={link.href}
+              data-warp
               onClick={() => setOpen(false)}
               className="rounded px-3 py-3 font-body text-sm uppercase tracking-widest text-gray-300 hover:bg-white/5 hover:text-cyan-neon"
             >
               {link.label}
             </a>
           ))}
+          <div className="px-3 pb-1 pt-3">
+            <ThemeSwatches />
+          </div>
         </div>
       )}
     </header>

@@ -25,6 +25,7 @@ import {
   KeyRound,
   type LucideIcon,
 } from "lucide-react";
+import AppLayers from "./AppLayers";
 import ProjectRing from "./ProjectRing";
 import RevealOnScroll from "./RevealOnScroll";
 
@@ -371,6 +372,8 @@ export default function Projects() {
           renderCard={(project) => <ProjectCard project={project} />}
           renderDetails={(project) => <ProjectDetails project={project} />}
         />
+
+        <AppLayers />
       </div>
     </section>
   );

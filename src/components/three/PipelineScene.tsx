@@ -10,6 +10,7 @@ import {
   type NodeId,
   type WorkflowNode,
 } from "../automation";
+import { themeColor, type Tone } from "../theme";
 import { mountStage } from "./stage";
 
 export type Run = { id: number; type: LeadType };
@@ -31,6 +32,8 @@ export default function PipelineScene({ run, onStep }: Props) {
   const host = useRef<HTMLDivElement>(null);
   const icons = useRef<HTMLDivElement>(null);
   const queue = useRef<Run[]>([]);
+  /** The newest run until it finishes. */
+  const latest = useRef<Run | null>(null);
   const report = useRef(onStep);
   // Phones get the flow running top to bottom so the labels stay readable.
   const [vertical, setVertical] = useState<boolean | null>(null);
@@ -40,7 +43,10 @@ export default function PipelineScene({ run, onStep }: Props) {
   }, [onStep]);
 
   useEffect(() => {
-    if (run.id > 0) queue.current.push(run);
+    if (run.id > 0) {
+      queue.current.push(run);
+      latest.current = run;
+    }
   }, [run]);
 
   useEffect(() => {
@@ -62,12 +68,15 @@ export default function PipelineScene({ run, onStep }: Props) {
       const grid = new THREE.GridHelper(60, 60, "#1c3a55", "#101c30");
       grid.position.y = -0.6;
       scene.add(grid);
-      scene.fog = new THREE.Fog("#05060a", vertical ? 40 : 18, vertical ? 70 : 44);
+      scene.fog = new THREE.Fog(themeColor("void"), vertical ? 40 : 18, vertical ? 70 : 44);
 
       const place = ([along, side]: [number, number], y = 0) =>
         vertical
           ? new THREE.Vector3(-side * 0.92, y, along)
           : new THREE.Vector3(along, y, side);
+
+      const mute = (tone: Tone) =>
+        new THREE.Color(themeColor(tone)).lerp(new THREE.Color(themeColor("void")), 0.6);
 
       const texture = (canvas: HTMLCanvasElement) => {
         const map = new THREE.CanvasTexture(canvas);
@@ -86,7 +95,7 @@ export default function PipelineScene({ run, onStep }: Props) {
         g.textBaseline = "middle";
         g.lineWidth = 10;
         g.lineJoin = "round";
-        g.strokeStyle = "#05060a";
+        g.strokeStyle = themeColor("void");
         g.strokeText(text, 256, 40);
         g.fillStyle = "#f2f6ff";
         g.fillText(text, 256, 40);
@@ -118,13 +127,13 @@ export default function PipelineScene({ run, onStep }: Props) {
           new THREE.Mesh(box, new THREE.MeshBasicMaterial({ color: "#111a30" })),
           new THREE.LineSegments(
             new THREE.EdgesGeometry(box),
-            new THREE.LineBasicMaterial({ color: node.color })
+            new THREE.LineBasicMaterial({ color: themeColor(node.tone) })
           )
         );
 
         const plate = new THREE.PlaneGeometry(size * 0.8, size * 0.8);
         const glow = new THREE.MeshBasicMaterial({
-          color: node.color,
+          color: themeColor(node.tone),
           transparent: true,
           opacity: 0.2,
         });
@@ -187,7 +196,7 @@ export default function PipelineScene({ run, onStep }: Props) {
         scene.add(
           new THREE.Mesh(
             new THREE.TubeGeometry(curve, 40, 0.032, 5),
-            new THREE.MeshBasicMaterial({ color: back ? "#a33a8d" : "#3d6f9c" })
+            new THREE.MeshBasicMaterial({ color: mute(back ? "magenta" : "cyan") })
           )
         );
       });
@@ -202,8 +211,10 @@ export default function PipelineScene({ run, onStep }: Props) {
       g.fillStyle = gradient;
       g.fillRect(0, 0, 64, 64);
       const dot = new THREE.CanvasTexture(c);
+      const WHITE = new THREE.Color("#ffffff");
 
-      const makeDot = (color: string, size: number) => {
+      const makeDot = (tone: Tone, size: number) => {
+        const color = new THREE.Color(themeColor(tone)).lerp(WHITE, 0.3);
         const sprite = new THREE.Sprite(
           new THREE.SpriteMaterial({
             map: dot,
@@ -223,6 +234,8 @@ export default function PipelineScene({ run, onStep }: Props) {
       type Trip = { run: Run; sprites: Sprite[]; step: number; clock: number };
       type Lookup = { sprite: Sprite; to: NodeId; clock: number };
       const trips: Trip[] = [];
+      // The scene can be rebuilt halfway (new colours, freed memory): start over.
+      if (latest.current) queue.current = [latest.current];
       const lookups: Lookup[] = [];
       const drop = (sprite: Sprite) => {
         scene.remove(sprite);
@@ -236,7 +249,7 @@ export default function PipelineScene({ run, onStep }: Props) {
         if (node === "ai") {
           // The AI step asks two other systems before it decides.
           (["knowledge", "company"] as const).forEach((to) =>
-            lookups.push({ sprite: makeDot("#b79bff", 0.6), to, clock: 0 })
+            lookups.push({ sprite: makeDot("violet", 0.6), to, clock: 0 })
           );
         }
       };
@@ -245,7 +258,7 @@ export default function PipelineScene({ run, onStep }: Props) {
         queue.current.forEach((next) => {
           const trip: Trip = {
             run: next,
-            sprites: [0.95, 0.7, 0.5, 0.35].map((s) => makeDot(leads[next.type].color, s)),
+            sprites: [0.95, 0.7, 0.5, 0.35].map((s) => makeDot(leads[next.type].tone, s)),
             step: 0,
             clock: 0,
           };
@@ -264,6 +277,7 @@ export default function PipelineScene({ run, onStep }: Props) {
 
           if (!next) {
             if (trip.clock > work) {
+              if (latest.current === trip.run) latest.current = null;
               trip.sprites.forEach(drop);
               trips.splice(i, 1);
             }

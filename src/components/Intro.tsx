@@ -104,7 +104,7 @@ export default function Intro() {
         },
         2.2
       );
-      tl.to(".intro-color", { attr: { "stop-color": "#ffffff" }, duration: 0.6 }, 2.5);
+      tl.to(".intro-color", { stopColor: "#ffffff", duration: 0.6 }, 2.5);
       const lift = (selector: string, at: number) => {
         const state = { p: 0 };
         const path = el.querySelector(selector);
@@ -146,13 +146,13 @@ export default function Intro() {
       >
         <defs>
           <linearGradient id="intro-neon">
-            <stop offset="0" stopColor="#22e8f5" />
-            <stop offset="0.5" stopColor="#8b5cf6" />
-            <stop offset="1" stopColor="#ff2fd0" />
+            <stop offset="0" style={{ stopColor: "rgb(var(--c1))" }} />
+            <stop offset="0.5" style={{ stopColor: "rgb(var(--c2))" }} />
+            <stop offset="1" style={{ stopColor: "rgb(var(--c3))" }} />
           </linearGradient>
         </defs>
         <path className="intro-back" d={curtain(0)} fill="url(#intro-neon)" />
-        <path className="intro-front" d={curtain(0)} fill="#05060a" />
+        <path className="intro-front" d={curtain(0)} style={{ fill: "rgb(var(--void))" }} />
       </svg>
 
       <svg
@@ -169,9 +169,9 @@ export default function Intro() {
             x2="400"
             y2="60"
           >
-            <stop className="intro-color" offset="0" stopColor="#22e8f5" />
-            <stop className="intro-color" offset="0.5" stopColor="#8b5cf6" />
-            <stop className="intro-color" offset="1" stopColor="#ff2fd0" />
+            <stop className="intro-color" offset="0" style={{ stopColor: "rgb(var(--c1))" }} />
+            <stop className="intro-color" offset="0.5" style={{ stopColor: "rgb(var(--c2))" }} />
+            <stop className="intro-color" offset="1" style={{ stopColor: "rgb(var(--c3))" }} />
           </linearGradient>
           {/* Blur, then sharpen: neighbouring shapes melt into each other. */}
           <filter
@@ -216,7 +216,7 @@ export default function Intro() {
             cx={CENTER[0]}
             cy={CENTER[1]}
             r={0}
-            fill="#22e8f5"
+            style={{ fill: "rgb(var(--c1))" }}
           />
         </g>
       </svg>

@@ -7,7 +7,7 @@ const CARD_HEIGHT = 270;
 const MIN_CARDS = 6; // short lists repeat so the ring always looks full
 const SPIN = 9; // degrees per second
 const REST = 3; // seconds without input before the ring revolves again
-const EDGES = ["#22e8f5", "#8b5cf6", "#ff2fd0"];
+const EDGES = ["rgb(var(--c1))", "rgb(var(--c2))", "rgb(var(--c3))"];
 
 const button =
   "min-h-[44px] rounded-md border border-[#34405a] bg-panel px-5 font-body text-base font-medium text-white transition-colors hover:border-cyan-neon";

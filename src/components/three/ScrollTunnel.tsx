@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useRef } from "react";
+import { themeColor } from "../theme";
 import { mountStage, neon } from "./stage";
 
 const words = ["AI Engineering", "Automation", "Web Development"];
@@ -39,7 +40,7 @@ export default function ScrollTunnel() {
         scene.add(ring);
         return ring;
       });
-      scene.fog = new THREE.Fog("#05060a", 8, 62);
+      scene.fog = new THREE.Fog(themeColor("void"), 8, 62);
 
       let q = progress() * TRAVEL;
       return (t) => {
@@ -80,7 +81,7 @@ export default function ScrollTunnel() {
               ref={(el) => {
                 labels.current[i] = el;
               }}
-              className="font-display text-3xl font-bold text-white opacity-0 [text-shadow:0_0_30px_rgba(34,232,245,0.7)] sm:text-5xl"
+              className="font-display text-3xl font-bold text-white opacity-0 [text-shadow:0_0_30px_rgb(var(--c1)/0.7)] sm:text-5xl"
             >
               {word}
             </span>

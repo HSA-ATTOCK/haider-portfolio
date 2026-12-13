@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, type FormEvent, type ChangeEvent } from "react";
+import { useRef, useState, type FormEvent, type ChangeEvent } from "react";
 import {
   Mail,
   Linkedin,
@@ -12,6 +12,7 @@ import {
 } from "lucide-react";
 import Button3D from "./Button3D";
 import RevealOnScroll from "./RevealOnScroll";
+import MessageLaunch from "./three/MessageLaunch";
 import WaveGrid from "./three/WaveGrid";
 
 const contactLinks = [
@@ -48,6 +49,15 @@ export default function Contact() {
     success: boolean;
     message: string;
   } | null>(null);
+
+  const [launched, setLaunched] = useState<string | null>(null);
+  const form = useRef<HTMLFormElement>(null);
+
+  const handleLanding = () => {
+    setStatus({ success: true, message: launched ?? "Message sent." });
+    setFormData(EMPTY_FORM);
+    setLaunched(null);
+  };
 
   const validate = (data: typeof EMPTY_FORM) => {
     const errs: Errors = {};
@@ -102,8 +112,8 @@ export default function Contact() {
         throw new Error(data.error || "Failed to send message.");
       }
 
-      setStatus({ success: true, message: data.message });
-      setFormData(EMPTY_FORM);
+      // The form folds up and flies off first; then the confirmation shows.
+      setLaunched(data.message);
     } catch (error) {
       setStatus({
         success: false,
@@ -169,12 +179,16 @@ export default function Contact() {
 
           <RevealOnScroll y={40} delay={0.1} className="lg:col-span-3">
             <form
+              ref={form}
               onSubmit={handleSubmit}
               noValidate
-              className="flex flex-col gap-5 rounded-xl border border-white/10 bg-panel/50 p-8 backdrop-blur-sm"
+              className={`message-form flex flex-col gap-5 rounded-xl border border-white/10 bg-panel/50 p-8 backdrop-blur-sm ${
+                launched !== null ? "is-launched" : ""
+              }`}
             >
               {status && (
                 <div
+                  role="status"
                   className={`flex items-center gap-2 rounded-md border px-4 py-3 font-body text-sm ${
                     status.success
                       ? "border-cyan-neon/40 bg-cyan-neon/10 text-cyan-neon"
@@ -285,7 +299,7 @@ export default function Contact() {
               <Button3D
                 tone="magenta"
                 type="submit"
-                disabled={isSubmitting}
+                disabled={isSubmitting || launched !== null}
                 className="mt-2 w-full"
               >
                 {isSubmitting ? (
@@ -300,6 +314,10 @@ export default function Contact() {
           </RevealOnScroll>
         </div>
       </div>
+
+      {launched !== null && (
+        <MessageLaunch from={form.current} onDone={handleLanding} />
+      )}
     </section>
   );
 }

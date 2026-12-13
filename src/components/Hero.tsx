@@ -1,11 +1,11 @@
 "use client";
 
 import { useEffect, useRef } from "react";
-import Image from "next/image";
 import gsap from "gsap";
 import { Github, Linkedin, Briefcase, FileText, ArrowDown } from "lucide-react";
 import Button3D from "./Button3D";
 import AICore from "./three/AICore";
+import ParticlePortrait from "./three/ParticlePortrait";
 import DecodeText from "./DecodeText";
 import { introOpened } from "./introSignal";
 
@@ -158,23 +158,8 @@ export default function Hero() {
           </a>
         </div>
 
-        <div className="hero-line relative z-10 order-1 mx-auto mt-6 w-full max-w-lg lg:order-2 lg:mt-0">
-          <div className="relative aspect-[4/5] w-full overflow-hidden">
-            <Image
-              src="/profile.png"
-              alt="Portrait of Haider Sajjad"
-              fill
-              priority
-              sizes="(max-width: 1024px) 100vw, 40vw"
-              className="object-contain object-bottom"
-              style={{
-                WebkitMaskImage:
-                  "linear-gradient(to bottom, rgba(0,0,0,1) 72%, rgba(0,0,0,0) 100%)",
-                maskImage:
-                  "linear-gradient(to bottom, rgba(0,0,0,1) 72%, rgba(0,0,0,0) 100%)",
-              }}
-            />
-          </div>
+        <div className="relative z-10 order-1 mx-auto mt-6 w-full max-w-lg lg:order-2 lg:mt-0">
+          <ParticlePortrait />
         </div>
       </div>
 

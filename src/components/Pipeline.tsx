@@ -13,6 +13,11 @@ const buttons: { type: LeadType; tone: "magenta" | "violet" | "cyan" }[] = [
   { type: "warm", tone: "violet" },
   { type: "cold", tone: "cyan" },
 ];
+const LEAD_COLORS: Record<LeadType, string> = {
+  hot: "color-mix(in srgb, rgb(var(--c3)) 55%, white)",
+  warm: "color-mix(in srgb, rgb(var(--c2)) 60%, white)",
+  cold: "color-mix(in srgb, rgb(var(--c1)) 60%, white)",
+};
 const PAUSE_MS = 2500; // between automatic runs
 
 export default function Pipeline() {
@@ -89,7 +94,7 @@ export default function Pipeline() {
 
         <div className="mt-12 rounded-xl border border-white/10 bg-panel/80 p-6">
           <p className="font-body text-white">
-            <span className="font-bold" style={{ color: leads[run.type].color }}>
+            <span className="font-bold" style={{ color: LEAD_COLORS[run.type] }}>
               {name}:
             </span>{" "}
             “{message}”

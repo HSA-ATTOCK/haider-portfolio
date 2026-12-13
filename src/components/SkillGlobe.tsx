@@ -3,7 +3,7 @@
 import { useEffect, useRef } from "react";
 import { prefersReducedMotion, spherePoint } from "./three/stage";
 
-const colors = ["#22e8f5", "#f2f6ff", "#ff8be6"];
+const colors = ["rgb(var(--c1))", "#f2f6ff", "color-mix(in srgb, rgb(var(--c3)) 55%, white)"];
 
 type Props = {
   skills: string[];

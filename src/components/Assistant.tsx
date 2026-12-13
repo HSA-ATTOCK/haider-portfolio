@@ -11,7 +11,7 @@ export default function Assistant() {
   return (
     <section
       id="assistant"
-      className="relative flex min-h-[720px] items-end overflow-hidden bg-void bg-[radial-gradient(circle_at_70%_50%,#151a3d,#05060a_60%)] pb-20 md:items-center md:pb-0"
+      className="relative flex min-h-[720px] items-end overflow-hidden bg-void bg-[radial-gradient(circle_at_70%_50%,color-mix(in_srgb,rgb(var(--c2))_20%,rgb(var(--void))),rgb(var(--void))_60%)] pb-20 md:items-center md:pb-0"
     >
       <LiquidOrb />
       <div className="pointer-events-none relative mx-auto w-full max-w-7xl px-6 lg:px-10">

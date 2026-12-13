@@ -12,6 +12,7 @@ import Contact from "@/components/Contact";
 import Footer from "@/components/Footer";
 import ChatWidget from "@/components/ChatWidget";
 import CursorTrail from "@/components/CursorTrail";
+import WarpJump from "@/components/WarpJump";
 
 export default function Home() {
   return (
@@ -30,6 +31,7 @@ export default function Home() {
       <Footer />
       <ChatWidget />
       <CursorTrail />
+      <WarpJump />
     </main>
   );
 }

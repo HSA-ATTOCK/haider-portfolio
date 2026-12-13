@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { Orbitron, Space_Grotesk } from "next/font/google";
 import "./globals.css";
+import { THEME_KEY } from "@/components/theme";
 import SmoothScroll from "@/components/SmoothScroll";
 
 const orbitron = Orbitron({
@@ -32,8 +33,18 @@ export default function RootLayout({
   children: React.ReactNode;
 }>) {
   return (
-    <html lang="en" className={`${orbitron.variable} ${spaceGrotesk.variable}`}>
+    <html
+      lang="en"
+      className={`${orbitron.variable} ${spaceGrotesk.variable}`}
+      suppressHydrationWarning
+    >
       <body>
+        {/* Puts back the visitor's colours before anything is drawn. */}
+        <script
+          dangerouslySetInnerHTML={{
+            __html: `try{var t=localStorage.getItem("${THEME_KEY}");if(t)document.documentElement.dataset.theme=t}catch(e){}`,
+          }}
+        />
         <div className="noise-overlay" />
         <SmoothScroll>{children}</SmoothScroll>
       </body>

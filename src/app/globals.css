@@ -2,9 +2,47 @@
 @tailwind components;
 @tailwind utilities;
 
+/* Theme colours, as "R G B" so they can be used with any opacity.
+   theme.ts holds the same colours for canvas and WebGL. */
+:root {
+  --c1: 34 232 245;
+  --c2: 139 92 246;
+  --c3: 255 47 208;
+  --void: 5 6 10;
+  --surface: 10 13 22;
+  --panel: 13 18 32;
+}
+
+[data-theme="solar"] {
+  --c1: 255 210 31;
+  --c2: 255 122 24;
+  --c3: 255 46 77;
+  --void: 13 5 3;
+  --surface: 21 10 7;
+  --panel: 34 16 11;
+}
+
+[data-theme="matrix"] {
+  --c1: 182 255 60;
+  --c2: 25 230 140;
+  --c3: 0 179 164;
+  --void: 2 10 6;
+  --surface: 5 17 11;
+  --panel: 10 28 19;
+}
+
+[data-theme="ice"] {
+  --c1: 214 244 255;
+  --c2: 124 196 255;
+  --c3: 79 125 255;
+  --void: 4 10 24;
+  --surface: 8 16 36;
+  --panel: 14 26 53;
+}
+
 * {
   scrollbar-width: thin;
-  scrollbar-color: #22e8f5 #05060a;
+  scrollbar-color: rgb(var(--c1)) rgb(var(--void));
 }
 
 html {
@@ -12,7 +50,7 @@ html {
 }
 
 body {
-  background-color: #05060a;
+  background-color: rgb(var(--void));
   color: #e6f7fb;
   font-family: var(--font-space);
   overflow-x: hidden;
@@ -22,30 +60,30 @@ body {
   width: 8px;
 }
 ::-webkit-scrollbar-track {
-  background: #05060a;
+  background: rgb(var(--void));
 }
 ::-webkit-scrollbar-thumb {
-  background: linear-gradient(#22e8f5, #ff2fd0);
+  background: linear-gradient(rgb(var(--c1)), rgb(var(--c3)));
   border-radius: 4px;
 }
 
 ::selection {
-  background: #ff2fd0;
-  color: #05060a;
+  background: rgb(var(--c3));
+  color: rgb(var(--void));
 }
 
 .text-gradient {
-  background: linear-gradient(90deg, #22e8f5, #8b5cf6 50%, #ff2fd0);
+  background: linear-gradient(90deg, rgb(var(--c1)), rgb(var(--c2)) 50%, rgb(var(--c3)));
   -webkit-background-clip: text;
   background-clip: text;
   color: transparent;
 }
 
 .glass-panel {
-  background: rgba(13, 18, 32, 0.55);
+  background: rgb(var(--panel)/0.55);
   backdrop-filter: blur(16px);
   -webkit-backdrop-filter: blur(16px);
-  border: 1px solid rgba(34, 232, 245, 0.15);
+  border: 1px solid rgb(var(--c1)/0.15);
 }
 
 .reveal-up {
@@ -73,15 +111,15 @@ body {
   font-size: 0.8rem;
   letter-spacing: 0.15em;
   text-transform: uppercase;
-  color: #05060a;
-  background: linear-gradient(90deg, #22e8f5, #8b5cf6);
+  color: rgb(var(--void));
+  background: linear-gradient(90deg, rgb(var(--c1)), rgb(var(--c2)));
   border-radius: 2px;
   transition: transform 0.3s ease, box-shadow 0.3s ease;
 }
 
 .btn-neon:hover {
   transform: translateY(-2px);
-  box-shadow: 0 0 25px rgba(34, 232, 245, 0.6), 0 0 55px rgba(139, 92, 246, 0.4);
+  box-shadow: 0 0 25px rgb(var(--c1)/0.6), 0 0 55px rgb(var(--c2)/0.4);
 }
 
 .btn-outline {
@@ -93,15 +131,15 @@ body {
   font-size: 0.8rem;
   letter-spacing: 0.15em;
   text-transform: uppercase;
-  color: #22e8f5;
-  border: 1px solid rgba(34, 232, 245, 0.5);
+  color: rgb(var(--c1));
+  border: 1px solid rgb(var(--c1)/0.5);
   border-radius: 2px;
   transition: all 0.3s ease;
 }
 
 .btn-outline:hover {
-  background: rgba(34, 232, 245, 0.1);
-  box-shadow: 0 0 20px rgba(34, 232, 245, 0.35);
+  background: rgb(var(--c1)/0.1);
+  box-shadow: 0 0 20px rgb(var(--c1)/0.35);
 }
 
 @keyframes scanFull {
@@ -126,7 +164,7 @@ body {
   position: relative;
   height: 100%;
   padding: 2.5rem 2rem 2rem;
-  border: 1px solid rgba(34, 232, 245, 0.3);
+  border: 1px solid rgb(var(--c1)/0.3);
   border-radius: 12px;
   background: linear-gradient(150deg, #14203b, #0a0f1d);
   box-shadow: 0 30px 60px rgba(0, 0, 0, 0.45);
@@ -136,7 +174,7 @@ body {
 }
 
 .holo-card:hover {
-  border-color: rgba(34, 232, 245, 0.75);
+  border-color: rgb(var(--c1)/0.75);
 }
 
 .holo-foil {
@@ -147,15 +185,15 @@ body {
   transition: opacity 0.3s ease;
   background: radial-gradient(
       circle at var(--gx, 20%) var(--gy, 10%),
-      rgba(34, 232, 245, 0.4),
+      rgb(var(--c1)/0.4),
       transparent 40%
     ),
     linear-gradient(
       var(--foil, 110deg),
       transparent 30%,
-      rgba(255, 47, 208, 0.22) 45%,
-      rgba(139, 92, 246, 0.28) 52%,
-      rgba(34, 232, 245, 0.22) 60%,
+      rgb(var(--c3)/0.22) 45%,
+      rgb(var(--c2)/0.28) 52%,
+      rgb(var(--c1)/0.22) 60%,
       transparent 72%
     );
 }
@@ -178,9 +216,9 @@ body {
   inset: 0;
   display: grid;
   place-items: center;
-  color: #22e8f5;
-  border: 1.5px solid rgba(34, 232, 245, 0.7);
-  background: rgba(34, 232, 245, 0.07);
+  color: rgb(var(--c1));
+  border: 1.5px solid rgb(var(--c1)/0.7);
+  background: rgb(var(--c1)/0.07);
 }
 
 @keyframes holoSpin {
@@ -201,8 +239,8 @@ body {
 
 /* Raised 3D buttons */
 .btn-3d {
-  --face: #22e8f5;
-  --side: #0b7f89;
+  --face: rgb(var(--c1));
+  --side: color-mix(in srgb, var(--face) 55%, black);
   display: inline-flex;
   align-items: center;
   justify-content: center;
@@ -223,13 +261,13 @@ body {
 }
 
 .btn-3d-violet {
-  --face: #a583ff;
-  --side: #4c2a9e;
+  --face: color-mix(in srgb, rgb(var(--c2)) 78%, white);
+  --side: color-mix(in srgb, rgb(var(--c2)) 55%, black);
 }
 
 .btn-3d-magenta {
-  --face: #ff6fe0;
-  --side: #96187a;
+  --face: color-mix(in srgb, rgb(var(--c3)) 70%, white);
+  --side: color-mix(in srgb, rgb(var(--c3)) 58%, black);
 }
 
 .btn-3d:active {
@@ -253,7 +291,7 @@ body {
   position: relative;
   height: 440px;
   perspective: 1300px;
-  background: radial-gradient(ellipse at 50% 72%, rgba(34, 232, 245, 0.14), transparent 60%);
+  background: radial-gradient(ellipse at 50% 72%, rgb(var(--c1)/0.14), transparent 60%);
 }
 
 .laptop {
@@ -290,7 +328,7 @@ body {
   top: 22px;
   height: 128px;
   background: repeating-linear-gradient(90deg, transparent 0 26px, #101729 26px 31px),
-    repeating-linear-gradient(rgba(34, 232, 245, 0.67) 0 2px, #0a1020 2px 21px, #101729 21px 26px);
+    repeating-linear-gradient(rgb(var(--c1)/0.67) 0 2px, #0a1020 2px 21px, #101729 21px 26px);
 }
 
 .laptop-pad {
@@ -311,7 +349,7 @@ body {
   height: 11px;
   transform-origin: top;
   transform: rotateX(-90deg);
-  background: linear-gradient(90deg, #22e8f5, #8b5cf6, #ff2fd0);
+  background: linear-gradient(90deg, rgb(var(--c1)), rgb(var(--c2)), rgb(var(--c3)));
 }
 
 .laptop-lid {
@@ -333,7 +371,7 @@ body {
   padding: 14px;
   border: 8px solid #18213a;
   background: #060913;
-  box-shadow: 0 0 60px rgba(34, 232, 245, 0.35);
+  box-shadow: 0 0 60px rgb(var(--c1)/0.35);
   font: 13px/1.6 ui-monospace, Consolas, monospace;
   white-space: pre-wrap;
   color: #dfe9ff;
@@ -348,8 +386,8 @@ body {
   font-family: var(--font-orbitron);
   font-size: 44px;
   font-weight: 700;
-  color: #22e8f5;
-  text-shadow: 0 0 24px #22e8f5;
+  color: rgb(var(--c1));
+  text-shadow: 0 0 24px rgb(var(--c1));
 }
 
 /* Opening animation. If scripts never load, it gets out of the way by itself. */
@@ -366,5 +404,128 @@ body {
 @media (prefers-reduced-motion: reduce) {
   .intro {
     display: none;
+  }
+}
+
+/* Colour switcher: the new colours open as a circle over the old ones */
+::view-transition-old(root),
+::view-transition-new(root) {
+  animation: none;
+  mix-blend-mode: normal;
+}
+
+/* App that comes apart, in the Projects section */
+.layers-stage {
+  position: relative;
+  height: 480px;
+  perspective: 1200px;
+  background: radial-gradient(ellipse at center, rgb(var(--c2) / 0.16), transparent 62%);
+}
+
+.layers {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: 0;
+  height: 0;
+  transform-style: preserve-3d;
+}
+
+.layer {
+  position: absolute;
+  left: -150px;
+  top: -95px;
+  width: 300px;
+  height: 190px;
+  padding: 14px;
+  border: 1.5px solid var(--tone);
+  border-radius: 12px;
+  background: color-mix(in srgb, var(--tone) 13%, rgb(var(--surface) / 0.88));
+  box-shadow: 0 0 28px color-mix(in srgb, var(--tone) 35%, transparent);
+  font-family: var(--font-space);
+  font-size: 14px;
+  color: #ffffff;
+}
+
+.layer strong {
+  position: absolute;
+  left: 14px;
+  bottom: 10px;
+  font-family: var(--font-orbitron);
+  font-size: 16px;
+  opacity: var(--apart, 0);
+}
+
+.layer svg {
+  width: 100%;
+  height: 128px;
+  color: var(--tone);
+}
+
+.layer-screen {
+  display: grid;
+  grid-template: 22px 1fr 34px / 1fr 1fr;
+  gap: 8px;
+  height: 128px;
+}
+
+.layer-screen i {
+  border-radius: 5px;
+  background: color-mix(in srgb, var(--tone) 34%, rgb(var(--panel)));
+}
+
+.layer-screen i:first-child,
+.layer-screen i:last-child {
+  grid-column: 1 / -1;
+}
+
+.layer-api {
+  display: grid;
+  gap: 8px;
+}
+
+.layer-api span {
+  display: flex;
+  justify-content: space-between;
+  padding-bottom: 5px;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.13);
+}
+
+.layer-api b {
+  color: var(--tone);
+}
+
+.layer-data {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 6px;
+}
+
+.layer-data i {
+  height: 20px;
+  border-radius: 3px;
+  background: color-mix(in srgb, var(--tone) 26%, rgb(var(--panel)));
+}
+
+.layer-data i:nth-child(-n + 4) {
+  background: var(--tone);
+}
+
+/* Contact form: folds up into a paper plane once a message is sent */
+.message-form {
+  transition: transform 0.6s cubic-bezier(0.2, 0.8, 0.3, 1), opacity 0.4s;
+}
+
+.message-form.is-launched {
+  transform: perspective(900px) rotateX(74deg) rotateZ(28deg) scale(0.12);
+  opacity: 0;
+  pointer-events: none;
+  transition: transform 0.6s cubic-bezier(0.6, 0, 0.9, 0.4), opacity 0.25s 0.33s;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .message-form,
+  .message-form.is-launched {
+    transition: none;
   }
 }

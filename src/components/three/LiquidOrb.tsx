@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useRef } from "react";
-import { glowPoints, mountStage, neon } from "./stage";
+import { glowPoints, mountStage, neon, themeUniforms } from "./stage";
 
 const vertexShader = `
 uniform float time, ripple;
@@ -33,6 +33,7 @@ void main() {
 
 const fragmentShader = `
 uniform float time;
+uniform vec3 cyan, violet, magenta;
 varying vec3 vNormalView, vView;
 
 void main() {
@@ -40,8 +41,7 @@ void main() {
   vec3 r = reflect(-vView, n);
   float rim = pow(1. - max(dot(n, vView), 0.), 2.2);
   float y = r.y + .18 * sin(r.x * 4. + time * .6);
-  vec3 cyan = vec3(.13, .91, .96), violet = vec3(.55, .36, .96), magenta = vec3(1., .18, .82);
-  vec3 c = mix(vec3(.015, .02, .06), vec3(.07, .1, .28), smoothstep(-.9, .2, y));
+  vec3 c = mix(violet * .04, mix(violet, cyan, .2) * .25, smoothstep(-.9, .2, y));
   c += cyan * smoothstep(.12, .3, y) * (1. - smoothstep(.34, .62, y));
   c += magenta * smoothstep(-.62, -.42, y) * (1. - smoothstep(-.36, -.1, y)) * .85;
   c += violet * smoothstep(.2, .9, r.x) * .7;
@@ -74,6 +74,7 @@ export default function LiquidOrb() {
         time: { value: 0 },
         ripple: { value: ripple },
         mouse: { value: new THREE.Vector2() },
+        ...themeUniforms(THREE),
       };
       const orb = new THREE.Mesh(
         new THREE.IcosahedronGeometry(1, small ? 22 : 34),

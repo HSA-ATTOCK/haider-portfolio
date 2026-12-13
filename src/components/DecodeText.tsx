@@ -51,7 +51,7 @@ export default function DecodeText({ phrases }: { phrases: string[] }) {
       <span
         ref={ref}
         aria-hidden
-        className="[text-shadow:-1.5px_0_rgba(255,47,208,0.6),1.5px_0_rgba(34,232,245,0.4)]"
+        className="[text-shadow:-1.5px_0_rgb(var(--c3)/0.6),1.5px_0_rgb(var(--c1)/0.4)]"
       >
         {phrases[0]}
       </span>

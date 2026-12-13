@@ -2,6 +2,7 @@
 
 import { useEffect, useRef } from "react";
 import { glowPoints, mountStage, neon, spherePoint } from "./stage";
+import { themeColor } from "../theme";
 
 /** Hero background: a breathing neural sphere that turns toward the mouse. */
 export default function AICore() {
@@ -70,7 +71,7 @@ export default function AICore() {
         const ring = new THREE.Mesh(
           new THREE.TorusGeometry(r, 0.005, 6, 160),
           new THREE.MeshBasicMaterial({
-            color: i ? "#ff2fd0" : "#22e8f5",
+            color: themeColor(i ? "magenta" : "cyan"),
             transparent: true,
             opacity: 0.7,
           })

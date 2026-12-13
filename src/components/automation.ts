@@ -17,10 +17,7 @@ import {
   ShieldCheck,
   type LucideIcon,
 } from "lucide-react";
-
-const CYAN = "#22e8f5";
-const VIOLET = "#8b5cf6";
-const MAGENTA = "#ff2fd0";
+import type { Tone } from "./theme";
 
 export type NodeId =
   | "form" | "whatsapp" | "inbox"
@@ -31,29 +28,29 @@ export type NodeId =
 export type WorkflowNode = {
   label: string;
   icon: LucideIcon;
-  color: string;
+  tone: Tone;
   /** Position along the flow, and to the side of it. */
   at: [along: number, side: number];
   big?: boolean;
 };
 
 export const nodes: Record<NodeId, WorkflowNode> = {
-  form: { label: "Website form", icon: Globe, color: CYAN, at: [-10.5, -3.2] },
-  whatsapp: { label: "WhatsApp", icon: MessageCircle, color: CYAN, at: [-10.5, 0] },
-  inbox: { label: "Email inbox", icon: Inbox, color: CYAN, at: [-10.5, 3.2] },
-  collect: { label: "Clean data", icon: Filter, color: CYAN, at: [-7.4, 0] },
-  ai: { label: "AI reads it", icon: Brain, color: VIOLET, at: [-4.2, 0], big: true },
-  knowledge: { label: "Knowledge base", icon: BookOpen, color: VIOLET, at: [-4.2, -3.4] },
-  company: { label: "Company lookup", icon: Building2, color: VIOLET, at: [-4.2, 3.4] },
-  score: { label: "Score and route", icon: ListPlus, color: MAGENTA, at: [-1, 0] },
-  book: { label: "Book a call", icon: CalendarCheck, color: MAGENTA, at: [2.2, -3.4] },
-  alert: { label: "Alert team", icon: Bell, color: MAGENTA, at: [5.4, -3.4] },
-  write: { label: "AI writes reply", icon: PenLine, color: VIOLET, at: [2.2, 0], big: true },
-  check: { label: "Quality check", icon: ShieldCheck, color: VIOLET, at: [5.4, 0] },
-  list: { label: "Tips list", icon: Mail, color: CYAN, at: [2.2, 3.4] },
-  wait: { label: "Wait 3 days", icon: Clock, color: CYAN, at: [5.4, 3.4] },
-  send: { label: "Send email", icon: Send, color: CYAN, at: [8.2, 1.7] },
-  crm: { label: "Update CRM", icon: Database, color: MAGENTA, at: [10.8, -1.2] },
+  form: { label: "Website form", icon: Globe, tone: "cyan", at: [-10.5, -3.2] },
+  whatsapp: { label: "WhatsApp", icon: MessageCircle, tone: "cyan", at: [-10.5, 0] },
+  inbox: { label: "Email inbox", icon: Inbox, tone: "cyan", at: [-10.5, 3.2] },
+  collect: { label: "Clean data", icon: Filter, tone: "cyan", at: [-7.4, 0] },
+  ai: { label: "AI reads it", icon: Brain, tone: "violet", at: [-4.2, 0], big: true },
+  knowledge: { label: "Knowledge base", icon: BookOpen, tone: "violet", at: [-4.2, -3.4] },
+  company: { label: "Company lookup", icon: Building2, tone: "violet", at: [-4.2, 3.4] },
+  score: { label: "Score and route", icon: ListPlus, tone: "magenta", at: [-1, 0] },
+  book: { label: "Book a call", icon: CalendarCheck, tone: "magenta", at: [2.2, -3.4] },
+  alert: { label: "Alert team", icon: Bell, tone: "magenta", at: [5.4, -3.4] },
+  write: { label: "AI writes reply", icon: PenLine, tone: "violet", at: [2.2, 0], big: true },
+  check: { label: "Quality check", icon: ShieldCheck, tone: "violet", at: [5.4, 0] },
+  list: { label: "Tips list", icon: Mail, tone: "cyan", at: [2.2, 3.4] },
+  wait: { label: "Wait 3 days", icon: Clock, tone: "cyan", at: [5.4, 3.4] },
+  send: { label: "Send email", icon: Send, tone: "cyan", at: [8.2, 1.7] },
+  crm: { label: "Update CRM", icon: Database, tone: "magenta", at: [10.8, -1.2] },
 };
 
 export const links: [NodeId, NodeId][] = [
@@ -82,7 +79,7 @@ export type LeadType = "hot" | "warm" | "cold";
 export type Lead = {
   name: string;
   message: string;
-  color: string;
+  tone: Tone;
   steps: { node: NodeId; result: string }[];
 };
 
@@ -91,7 +88,7 @@ export const leads: Record<LeadType, Lead> = {
   hot: {
     name: "Hot lead",
     message: "Can we talk today? I need this live by Friday.",
-    color: "#ff8be6",
+    tone: "magenta",
     steps: [
       { node: "whatsapp", result: "New WhatsApp message received" },
       { node: "collect", result: "Number checked, duplicates removed" },
@@ -105,7 +102,7 @@ export const leads: Record<LeadType, Lead> = {
   warm: {
     name: "Warm lead",
     message: "What would a chatbot for my shop cost?",
-    color: "#b79bff",
+    tone: "violet",
     steps: [
       { node: "form", result: "New website form received" },
       { node: "collect", result: "Name and email tidied up" },
@@ -122,7 +119,7 @@ export const leads: Record<LeadType, Lead> = {
   cold: {
     name: "Cold lead",
     message: "Just looking around for now.",
-    color: "#7df3fb",
+    tone: "cyan",
     steps: [
       { node: "inbox", result: "New email received" },
       { node: "collect", result: "Signature and contact details read" },
