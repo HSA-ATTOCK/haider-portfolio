@@ -2,11 +2,6 @@
 @tailwind components;
 @tailwind utilities;
 
-:root {
-  --font-orbitron: "Orbitron", sans-serif;
-  --font-space: "Space Grotesk", sans-serif;
-}
-
 * {
   scrollbar-width: thin;
   scrollbar-color: #22e8f5 #05060a;
@@ -124,4 +119,82 @@ body {
   width: 100%;
   height: 20%;
   animation: scanFull 3s linear infinite;
+}
+
+/* Hologram service cards */
+.holo-card {
+  position: relative;
+  height: 100%;
+  padding: 2.5rem 2rem 2rem;
+  border: 1px solid rgba(34, 232, 245, 0.3);
+  border-radius: 12px;
+  background: linear-gradient(150deg, #14203b, #0a0f1d);
+  box-shadow: 0 30px 60px rgba(0, 0, 0, 0.45);
+  transform-style: preserve-3d;
+  transform: rotateX(var(--rx, 0deg)) rotateY(var(--ry, 0deg));
+  transition: transform 0.25s ease-out, border-color 0.3s ease;
+}
+
+.holo-card:hover {
+  border-color: rgba(34, 232, 245, 0.75);
+}
+
+.holo-foil {
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  opacity: 0.4;
+  transition: opacity 0.3s ease;
+  background: radial-gradient(
+      circle at var(--gx, 20%) var(--gy, 10%),
+      rgba(34, 232, 245, 0.4),
+      transparent 40%
+    ),
+    linear-gradient(
+      var(--foil, 110deg),
+      transparent 30%,
+      rgba(255, 47, 208, 0.22) 45%,
+      rgba(139, 92, 246, 0.28) 52%,
+      rgba(34, 232, 245, 0.22) 60%,
+      transparent 72%
+    );
+}
+
+.holo-card:hover .holo-foil {
+  opacity: 0.8;
+}
+
+.holo-cube {
+  position: relative;
+  width: 72px;
+  height: 72px;
+  margin: 0.75rem;
+  transform-style: preserve-3d;
+  animation: holoSpin 14s linear infinite;
+}
+
+.holo-cube span {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  color: #22e8f5;
+  border: 1.5px solid rgba(34, 232, 245, 0.7);
+  background: rgba(34, 232, 245, 0.07);
+}
+
+@keyframes holoSpin {
+  from {
+    transform: translateZ(60px) rotateX(-22deg) rotateY(0deg);
+  }
+  to {
+    transform: translateZ(60px) rotateX(-22deg) rotateY(360deg);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .holo-cube {
+    animation: none;
+    transform: translateZ(60px) rotateX(-22deg) rotateY(30deg);
+  }
 }

@@ -1,13 +1,6 @@
 "use client";
 
-import {
-  useEffect,
-  useRef,
-  useState,
-  type MouseEvent,
-  type TouchEvent,
-} from "react";
-import { ScrollTrigger } from "gsap/ScrollTrigger";
+import { useState } from "react";
 import {
   ExternalLink,
   Github,
@@ -30,10 +23,9 @@ import {
   MessageCircle,
   AlignLeft,
   KeyRound,
-  ChevronLeft,
-  ChevronRight,
   type LucideIcon,
 } from "lucide-react";
+import ProjectRing from "./ProjectRing";
 import RevealOnScroll from "./RevealOnScroll";
 
 type Category =
@@ -263,174 +255,82 @@ const categories: Category[] = [
   "Utilities",
 ];
 
-function ProjectCard({
-  project,
-  index,
-  floating = true,
-}: {
-  project: Project;
-  index: number;
-  floating?: boolean;
-}) {
-  const cardRef = useRef<HTMLDivElement>(null);
+function ProjectCard({ project }: { project: Project }) {
   const Icon = project.icon;
-
-  const handleMouseMove = (e: MouseEvent<HTMLDivElement>) => {
-    const card = cardRef.current;
-    if (!card) return;
-    const rect = card.getBoundingClientRect();
-    const x = e.clientX - rect.left;
-    const y = e.clientY - rect.top;
-    const rotateX = ((y - rect.height / 2) / rect.height) * -8;
-    const rotateY = ((x - rect.width / 2) / rect.width) * 8;
-    card.style.transform = `perspective(900px) rotateX(${rotateX}deg) rotateY(${rotateY}deg) translateY(-6px)`;
-  };
-
-  const handleMouseLeave = () => {
-    const card = cardRef.current;
-    if (!card) return;
-    card.style.transform =
-      "perspective(900px) rotateX(0deg) rotateY(0deg) translateY(0px)";
-  };
-
   return (
-    <RevealOnScroll delay={(index % 6) * 0.08} y={40} duration={0.7}>
-      {/* Idle floating wrapper — keeps a continuous bob so the grid never feels static */}
-      <div
-        className={floating ? "animate-float h-full" : "h-full"}
-        style={
-          floating
-            ? {
-                animationDelay: `${(index % 6) * 0.35}s`,
-                animationDuration: `${5.5 + (index % 3) * 0.6}s`,
-              }
-            : undefined
-        }
-      >
-        <div
-          ref={cardRef}
-          onMouseMove={handleMouseMove}
-          onMouseLeave={handleMouseLeave}
-          className="group relative flex h-full flex-col overflow-hidden rounded-xl border border-white/10 bg-panel/50 backdrop-blur-sm transition-[border-color,box-shadow] duration-300 ease-out will-change-transform hover:border-cyan-neon/50 hover:shadow-glow-cyan"
-        >
-          {/* Shine sweep on hover */}
-          <span className="pointer-events-none absolute inset-0 z-20 -translate-x-[120%] -skew-x-12 bg-gradient-to-r from-transparent via-white/10 to-transparent transition-transform duration-700 ease-out group-hover:translate-x-[120%]" />
+    <>
+      <Icon size={40} className="mb-auto text-cyan-neon/80" />
+      <span className="font-display text-xl font-bold leading-tight text-white">
+        {project.title}
+      </span>
+      <span className="mt-2 font-body text-[15px] text-gray-400">
+        {project.tags.slice(0, 2).join(", ")}
+      </span>
+    </>
+  );
+}
 
-          {/* Animated gradient accent bar */}
-          <span className="absolute inset-x-0 top-0 z-20 h-[2px] scale-x-0 bg-gradient-to-r from-cyan-neon via-violet-neon to-magenta-neon transition-transform duration-500 group-hover:scale-x-100" />
-
-          <div className="relative flex h-40 items-center justify-center overflow-hidden bg-gradient-to-br from-white/[0.03] to-transparent">
-            <div className="absolute inset-0 bg-grid-pattern bg-grid opacity-30" />
-            <div className="absolute -inset-10 bg-radial-fade" />
-            <Icon
-              size={48}
-              className="relative animate-pulse-glow text-white/20 transition-all duration-500 group-hover:rotate-6 group-hover:scale-125 group-hover:text-cyan-neon/80"
-            />
-            <div className="absolute left-0 top-0 h-full w-full translate-y-full bg-gradient-to-t from-cyan-neon/10 to-transparent transition-transform duration-500 group-hover:translate-y-0" />
-            <span className="absolute right-3 top-3 rounded-full border border-white/10 bg-black/40 px-2.5 py-1 font-body text-[10px] uppercase tracking-widest text-gray-400">
-              {project.category}
-            </span>
-          </div>
-
-          <div className="flex flex-1 flex-col p-6">
-            <h3 className="font-display text-lg font-semibold text-white transition-colors group-hover:text-cyan-neon">
-              {project.title}
-            </h3>
-            {project.subtitle && (
-              <p className="mt-1 font-body text-xs uppercase tracking-widest text-cyan-neon">
-                {project.subtitle}
-              </p>
-            )}
-            <p className="mt-3 font-body text-sm leading-relaxed text-gray-400">
-              {project.desc}
-            </p>
-
-            <div className="mt-5 flex flex-wrap gap-2">
-              {project.tags.slice(0, 4).map((tag) => (
-                <span
-                  key={tag}
-                  className="rounded border border-white/10 bg-white/[0.03] px-2.5 py-1 font-body text-[11px] text-gray-400"
-                >
-                  {tag}
-                </span>
-              ))}
-              {project.tags.length > 4 && (
-                <span className="rounded border border-white/10 bg-white/[0.03] px-2.5 py-1 font-body text-[11px] text-gray-500">
-                  +{project.tags.length - 4}
-                </span>
-              )}
-            </div>
-
-            <div className="mt-auto flex items-center gap-4 pt-6">
-              {project.live ? (
-                <a
-                  href={project.live}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="inline-flex items-center gap-2 font-body text-sm font-medium text-cyan-neon transition-colors hover:text-white"
-                >
-                  Live Demo <ExternalLink size={15} />
-                </a>
-              ) : (
-                <span className="inline-flex items-center gap-2 font-body text-sm text-gray-600">
-                  Coming Soon
-                </span>
-              )}
-              {project.code && (
-                <a
-                  href={project.code}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="inline-flex items-center gap-2 font-body text-sm text-gray-500 transition-colors hover:text-white"
-                >
-                  <Github size={15} /> Code
-                </a>
-              )}
-            </div>
-          </div>
-        </div>
+function ProjectDetails({ project }: { project: Project }) {
+  return (
+    <div className="text-center">
+      <h3 className="font-display text-lg font-semibold text-white">
+        {project.title}
+      </h3>
+      {project.subtitle && (
+        <p className="mt-1 font-body text-sm text-cyan-neon">
+          {project.subtitle}
+        </p>
+      )}
+      <p className="mt-3 font-body text-sm leading-relaxed text-gray-400">
+        {project.desc}
+      </p>
+      <div className="mt-4 flex flex-wrap justify-center gap-2">
+        {project.tags.map((tag) => (
+          <span
+            key={tag}
+            className="rounded border border-white/10 bg-white/[0.03] px-2.5 py-1 font-body text-xs text-gray-400"
+          >
+            {tag}
+          </span>
+        ))}
       </div>
-    </RevealOnScroll>
+      <div className="mt-5 flex items-center justify-center gap-6">
+        {project.live ? (
+          <a
+            href={project.live}
+            target="_blank"
+            rel="noopener noreferrer"
+            className="inline-flex items-center gap-2 font-body text-sm font-medium text-cyan-neon transition-colors hover:text-white"
+          >
+            Live Demo <ExternalLink size={15} />
+          </a>
+        ) : (
+          <span className="font-body text-sm text-gray-500">Coming Soon</span>
+        )}
+        {project.code && (
+          <a
+            href={project.code}
+            target="_blank"
+            rel="noopener noreferrer"
+            className="inline-flex items-center gap-2 font-body text-sm text-gray-400 transition-colors hover:text-white"
+          >
+            <Github size={15} /> Code
+          </a>
+        )}
+      </div>
+    </div>
   );
 }
 
 export default function Projects() {
   const [active, setActive] = useState<Category>("Featured");
-  const [slide, setSlide] = useState(0);
-  const touchStartX = useRef<number | null>(null);
-
   const visibleProjects =
     active === "Featured"
       ? projects.filter((p) => p.featured)
       : projects.filter((p) => p.category === active);
 
-  useEffect(() => {
-    setSlide(0);
-    // Switching tabs changes this section's height (fewer/more cards),
-    // which shifts everything below it (Contact, Footer). Refresh
-    // ScrollTrigger so those sections' reveal animations still fire
-    // at the right scroll position instead of staying stuck at opacity:0.
-    const raf = requestAnimationFrame(() => ScrollTrigger.refresh());
-    return () => cancelAnimationFrame(raf);
-  }, [active]);
-
-  const total = visibleProjects.length;
-  const goPrev = () => setSlide((s) => (s - 1 + total) % total);
-  const goNext = () => setSlide((s) => (s + 1) % total);
-
-  const handleTouchStart = (e: TouchEvent<HTMLDivElement>) => {
-    touchStartX.current = e.touches[0].clientX;
-  };
-  const handleTouchEnd = (e: TouchEvent<HTMLDivElement>) => {
-    if (touchStartX.current === null) return;
-    const delta = e.changedTouches[0].clientX - touchStartX.current;
-    if (delta > 50) goPrev();
-    else if (delta < -50) goNext();
-    touchStartX.current = null;
-  };
-
   return (
-    <section id="portfolio" className="relative bg-surface py-28">
+    <section id="portfolio" className="relative overflow-hidden bg-surface py-28">
       <div className="mx-auto max-w-7xl px-6 lg:px-10">
         <RevealOnScroll className="mb-12 text-center">
           <span className="font-body text-xs uppercase tracking-[0.4em] text-cyan-neon">
@@ -447,7 +347,7 @@ export default function Projects() {
 
         <RevealOnScroll
           delay={0.1}
-          className="mb-12 flex flex-wrap justify-center gap-3"
+          className="mb-6 flex flex-wrap justify-center gap-3"
         >
           {categories.map((cat) => (
             <button
@@ -464,79 +364,13 @@ export default function Projects() {
           ))}
         </RevealOnScroll>
 
-        {/* Mobile: one-at-a-time slider */}
-        <div key={active} className="md:hidden">
-          <div
-            className="relative z-10 overflow-x-hidden pb-2 pt-6"
-            onTouchStart={handleTouchStart}
-            onTouchEnd={handleTouchEnd}
-          >
-            <div
-              className="flex transition-transform duration-500 ease-out"
-              style={{ transform: `translateX(-${slide * 100}%)` }}
-            >
-              {visibleProjects.map((project, i) => (
-                <div
-                  key={project.title}
-                  className="w-full flex-shrink-0 px-0.5"
-                >
-                  <ProjectCard project={project} index={i} />
-                </div>
-              ))}
-            </div>
-          </div>
-
-          {total > 1 && (
-            <div className="mt-8 flex items-center justify-center gap-6">
-              <button
-                onClick={goPrev}
-                aria-label="Previous project"
-                className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full border border-white/10 text-gray-400 transition-all hover:-translate-x-0.5 hover:border-cyan-neon/60 hover:text-cyan-neon hover:shadow-glow-cyan"
-              >
-                <ChevronLeft size={20} />
-              </button>
-
-              <div className="flex flex-col items-center gap-2.5">
-                <span className="font-display text-xs uppercase tracking-[0.3em] text-cyan-neon">
-                  {String(slide + 1).padStart(2, "0")} /{" "}
-                  {String(total).padStart(2, "0")}
-                </span>
-                <div className="flex items-center gap-1.5">
-                  {visibleProjects.map((project, i) => (
-                    <button
-                      key={project.title}
-                      onClick={() => setSlide(i)}
-                      aria-label={`Go to project ${i + 1}`}
-                      className={`h-1.5 rounded-full transition-all duration-300 ${
-                        i === slide
-                          ? "w-6 bg-cyan-neon shadow-glow-cyan"
-                          : "w-1.5 bg-white/20 hover:bg-white/40"
-                      }`}
-                    />
-                  ))}
-                </div>
-              </div>
-
-              <button
-                onClick={goNext}
-                aria-label="Next project"
-                className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full border border-white/10 text-gray-400 transition-all hover:translate-x-0.5 hover:border-cyan-neon/60 hover:text-cyan-neon hover:shadow-glow-cyan"
-              >
-                <ChevronRight size={20} />
-              </button>
-            </div>
-          )}
-        </div>
-
-        {/* Tablet/desktop: full grid */}
-        <div
-          key={`${active}-grid`}
-          className="hidden gap-8 md:grid md:grid-cols-2 lg:grid-cols-3"
-        >
-          {visibleProjects.map((project, i) => (
-            <ProjectCard key={project.title} project={project} index={i} />
-          ))}
-        </div>
+        <ProjectRing
+          key={active}
+          items={visibleProjects}
+          getKey={(project) => project.title}
+          renderCard={(project) => <ProjectCard project={project} />}
+          renderDetails={(project) => <ProjectDetails project={project} />}
+        />
       </div>
     </section>
   );

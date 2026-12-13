@@ -7,7 +7,8 @@ A futuristic, animated Next.js portfolio (dark neon cyberpunk theme) built with:
 - **GSAP + ScrollTrigger** for scroll reveal animations
 - **Lenis** for buttery smooth scrolling
 - **lucide-react** for icons
-- A custom canvas **particle network** background in the hero section
+- **Three.js** scenes: hero particle core, scroll tunnel and contact wave grid (loaded only when near the screen, paused off screen)
+- CSS 3D effects: skills globe, hologram service cards and a revolving project ring
 - A floating **AI assistant chat widget** with real webhook messaging + email transcripts
 - A **working contact form** that sends real emails via Nodemailer (Zoho SMTP)
 
@@ -55,15 +56,19 @@ src/
       send-chat-transcript/route.ts    # emails chat transcripts to owner + visitor
   components/
     Navbar.tsx
-    Hero.tsx           # particle background + typewriter role text
+    Hero.tsx           # 3D particle core + decoding role text
     About.tsx
     Services.tsx
-    Skills.tsx          # tabbed skill categories
-    Projects.tsx        # tilt-on-hover project cards
+    Skills.tsx          # skill categories on a 3D globe
+    Projects.tsx        # project list, shown on the 3D ring
     Contact.tsx
     Footer.tsx
     ChatWidget.tsx       # floating AI assistant UI
-    ParticleField.tsx    # canvas particle network (hero bg)
+    DecodeText.tsx       # unscrambling text effect
+    HologramCard.tsx     # tilting service card
+    ProjectRing.tsx      # revolving 3D project ring
+    SkillGlobe.tsx       # draggable skills sphere
+    three/               # Three.js scenes + shared stage helper
     SmoothScroll.tsx     # Lenis + GSAP ticker setup
     RevealOnScroll.tsx   # reusable scroll-reveal wrapper
 ```

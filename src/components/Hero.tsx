@@ -1,13 +1,14 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useRef } from "react";
 import Image from "next/image";
 import gsap from "gsap";
 import { Github, Linkedin, Briefcase, FileText, ArrowDown } from "lucide-react";
-import ParticleField from "./ParticleField";
+import AICore from "./three/AICore";
+import DecodeText from "./DecodeText";
 
 const roles = [
-  "AI Enigineer",
+  "AI Engineer",
   "Full-Stack Web Developer",
   "Workflow Automation Architect",
   "React & Next.js Specialist",
@@ -33,35 +34,9 @@ const socials = [
 ];
 
 export default function Hero() {
-  const [roleIndex, setRoleIndex] = useState(0);
-  const [displayText, setDisplayText] = useState("");
-  const [deleting, setDeleting] = useState(false);
   const heroRef = useRef<HTMLDivElement>(null);
   const orb1 = useRef<HTMLDivElement>(null);
   const orb2 = useRef<HTMLDivElement>(null);
-
-  // Typewriter effect
-  useEffect(() => {
-    const current = roles[roleIndex];
-    const speed = deleting ? 35 : 70;
-
-    const timeout = setTimeout(() => {
-      if (!deleting) {
-        setDisplayText(current.slice(0, displayText.length + 1));
-        if (displayText.length + 1 === current.length) {
-          setTimeout(() => setDeleting(true), 1400);
-        }
-      } else {
-        setDisplayText(current.slice(0, displayText.length - 1));
-        if (displayText.length - 1 === 0) {
-          setDeleting(false);
-          setRoleIndex((i) => (i + 1) % roles.length);
-        }
-      }
-    }, speed);
-
-    return () => clearTimeout(timeout);
-  }, [displayText, deleting, roleIndex]);
 
   // Intro animation
   useEffect(() => {
@@ -109,8 +84,8 @@ export default function Hero() {
       {/* Grid background */}
       <div className="absolute inset-0 bg-grid-pattern bg-grid opacity-40 [mask-image:radial-gradient(ellipse_at_center,black_10%,transparent_75%)]" />
 
-      {/* Particle canvas */}
-      <ParticleField />
+      {/* 3D neural sphere */}
+      <AICore />
 
       {/* Glow orbs */}
       <div
@@ -136,8 +111,7 @@ export default function Hero() {
           </h1>
 
           <div className="hero-line mt-3 h-10 font-display text-xl text-cyan-neon sm:text-2xl lg:mt-6">
-            {displayText}
-            <span className="animate-pulse-glow">_</span>
+            <DecodeText phrases={roles} />
           </div>
 
           <p className="hero-line mx-auto mt-3 max-w-2xl font-body text-base leading-relaxed text-gray-400 sm:text-lg lg:mx-0 lg:mt-6">

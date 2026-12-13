@@ -1,6 +1,7 @@
 "use client";
 
 import { BrainCircuit, Code2, Workflow } from "lucide-react";
+import HologramCard from "./HologramCard";
 import RevealOnScroll from "./RevealOnScroll";
 
 const services = [
@@ -37,20 +38,9 @@ export default function Services() {
         </RevealOnScroll>
 
         <div className="grid gap-8 md:grid-cols-3">
-          {services.map(({ icon: Icon, title, desc }, i) => (
-            <RevealOnScroll key={title} delay={i * 0.12} y={50}>
-              <div className="group relative h-full overflow-hidden rounded-xl border border-white/10 bg-panel/50 p-8 backdrop-blur-sm transition-all duration-500 hover:-translate-y-2 hover:border-cyan-neon/50 hover:shadow-glow-cyan">
-                <div className="absolute -right-10 -top-10 h-32 w-32 rounded-full bg-cyan-neon/10 blur-2xl transition-all duration-500 group-hover:bg-cyan-neon/20" />
-                <div className="relative mb-6 flex h-14 w-14 items-center justify-center rounded-lg border border-cyan-neon/30 bg-cyan-neon/5 text-cyan-neon transition-transform duration-500 group-hover:rotate-6 group-hover:scale-110">
-                  <Icon size={26} />
-                </div>
-                <h3 className="relative font-display text-xl font-semibold text-white">
-                  {title}
-                </h3>
-                <p className="relative mt-4 font-body text-sm leading-relaxed text-gray-400">
-                  {desc}
-                </p>
-              </div>
+          {services.map(({ icon, title, desc }, i) => (
+            <RevealOnScroll key={title} delay={i * 0.12} y={50} className="h-full">
+              <HologramCard icon={icon} title={title} desc={desc} />
             </RevealOnScroll>
           ))}
         </div>

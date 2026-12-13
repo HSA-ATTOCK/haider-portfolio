@@ -2,6 +2,7 @@
 
 import { useState } from "react";
 import RevealOnScroll from "./RevealOnScroll";
+import SkillGlobe from "./SkillGlobe";
 
 const skillGroups: Record<string, string[]> = {
   "Front-end": ["HTML5", "CSS3", "JavaScript", "Tailwind CSS", "React", "Next.js"],
@@ -10,10 +11,12 @@ const skillGroups: Record<string, string[]> = {
   Automation: ["n8n", "REST APIs", "AI Model Integration", "Webhooks"],
 };
 
-const tabs = Object.keys(skillGroups);
+const ALL = "All";
+const tabs = [ALL, ...Object.keys(skillGroups)];
+const allSkills = Object.values(skillGroups).flat();
 
 export default function Skills() {
-  const [active, setActive] = useState(tabs[0]);
+  const [active, setActive] = useState(ALL);
 
   return (
     <section id="skills" className="relative bg-void py-28">
@@ -28,7 +31,7 @@ export default function Skills() {
         </RevealOnScroll>
 
         <RevealOnScroll delay={0.1}>
-          <div className="mb-10 flex flex-wrap justify-center gap-3">
+          <div className="mb-6 flex flex-wrap justify-center gap-3">
             {tabs.map((tab) => (
               <button
                 key={tab}
@@ -44,17 +47,10 @@ export default function Skills() {
             ))}
           </div>
 
-          <div className="flex flex-wrap justify-center gap-4">
-            {skillGroups[active].map((skill, i) => (
-              <div
-                key={skill}
-                style={{ animationDelay: `${i * 60}ms` }}
-                className="animate-float rounded-lg border border-white/10 bg-panel/50 px-6 py-4 font-body text-sm text-gray-200 backdrop-blur-sm transition-all hover:-translate-y-1 hover:border-magenta-neon/50 hover:text-white hover:shadow-glow-magenta"
-              >
-                {skill}
-              </div>
-            ))}
-          </div>
+          <SkillGlobe
+            skills={allSkills}
+            highlighted={active === ALL ? null : skillGroups[active]}
+          />
         </RevealOnScroll>
       </div>
     </section>

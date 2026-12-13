@@ -11,6 +11,7 @@ import {
   AlertCircle,
 } from "lucide-react";
 import RevealOnScroll from "./RevealOnScroll";
+import WaveGrid from "./three/WaveGrid";
 
 const contactLinks = [
   {
@@ -116,7 +117,8 @@ export default function Contact() {
   };
 
   return (
-    <section id="contact" className="relative bg-void py-28">
+    <section id="contact" className="relative overflow-hidden bg-void py-28">
+      <WaveGrid className="inset-x-0 bottom-0 h-full opacity-70 [mask-image:linear-gradient(to_bottom,transparent,black_35%)]" />
       <div className="absolute inset-0 bg-grid-pattern bg-grid opacity-20 [mask-image:radial-gradient(ellipse_at_center,black_0%,transparent_70%)]" />
 
       <div className="relative mx-auto max-w-6xl px-6 lg:px-10">
