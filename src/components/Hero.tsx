@@ -4,8 +4,10 @@ import { useEffect, useRef } from "react";
 import Image from "next/image";
 import gsap from "gsap";
 import { Github, Linkedin, Briefcase, FileText, ArrowDown } from "lucide-react";
+import Button3D from "./Button3D";
 import AICore from "./three/AICore";
 import DecodeText from "./DecodeText";
+import { introOpened } from "./introSignal";
 
 const roles = [
   "AI Engineer",
@@ -41,7 +43,8 @@ export default function Hero() {
   // Intro animation
   useEffect(() => {
     const ctx = gsap.context(() => {
-      gsap.from(".hero-line", {
+      const entrance = gsap.from(".hero-line", {
+        paused: true,
         y: 60,
         opacity: 0,
         duration: 1,
@@ -49,6 +52,7 @@ export default function Hero() {
         ease: "power3.out",
         delay: 0.2,
       });
+      introOpened.then(() => entrance.play());
     }, heroRef);
     return () => ctx.revert();
   }, []);
@@ -122,12 +126,10 @@ export default function Hero() {
           </p>
 
           <div className="hero-line mt-6 flex flex-wrap items-center justify-center gap-5 lg:mt-10 lg:justify-start">
-            <a href="#contact" className="btn-neon">
-              Hire Me
-            </a>
-            <a href="#portfolio" className="btn-outline">
+            <Button3D href="#contact">Hire Me</Button3D>
+            <Button3D href="#portfolio" tone="violet">
               View Work
-            </a>
+            </Button3D>
           </div>
 
           <div className="hero-line mt-6 flex items-center justify-center gap-5 lg:mt-12 lg:justify-start">

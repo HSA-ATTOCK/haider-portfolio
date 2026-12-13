@@ -198,3 +198,173 @@ body {
     transform: translateZ(60px) rotateX(-22deg) rotateY(30deg);
   }
 }
+
+/* Raised 3D buttons */
+.btn-3d {
+  --face: #22e8f5;
+  --side: #0b7f89;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.6rem;
+  min-height: 58px;
+  padding: 0 1.75rem;
+  border-radius: 10px;
+  font-family: var(--font-orbitron);
+  font-size: 0.95rem;
+  font-weight: 700;
+  color: #04121a;
+  background: linear-gradient(rgba(255, 255, 255, 0.4), transparent 55%), var(--face);
+  transform: perspective(700px) rotateX(calc(16deg + var(--rx, 0deg))) rotateY(var(--ry, 0deg)) translateY(var(--press, 0px));
+  box-shadow: 0 2px 0 var(--side), 0 4px 0 var(--side), 0 6px 0 var(--side),
+    0 8px 0 var(--side), 0 10px 0 var(--side),
+    0 22px 38px color-mix(in srgb, var(--face) 55%, transparent);
+  transition: transform 0.16s, box-shadow 0.16s;
+}
+
+.btn-3d-violet {
+  --face: #a583ff;
+  --side: #4c2a9e;
+}
+
+.btn-3d-magenta {
+  --face: #ff6fe0;
+  --side: #96187a;
+}
+
+.btn-3d:active {
+  --press: 8px;
+  box-shadow: 0 1px 0 var(--side), 0 2px 0 var(--side),
+    0 6px 30px color-mix(in srgb, var(--face) 55%, transparent);
+}
+
+.btn-3d:focus-visible {
+  outline: 2px solid #ffffff;
+  outline-offset: 4px;
+}
+
+.btn-3d:disabled {
+  opacity: 0.6;
+  cursor: wait;
+}
+
+/* Laptop in the About section */
+.laptop-stage {
+  position: relative;
+  height: 440px;
+  perspective: 1300px;
+  background: radial-gradient(ellipse at 50% 72%, rgba(34, 232, 245, 0.14), transparent 60%);
+}
+
+.laptop {
+  position: absolute;
+  left: 50%;
+  top: 60%;
+  width: 0;
+  height: 0;
+  transform-style: preserve-3d;
+}
+
+.laptop-base,
+.laptop-lid {
+  position: absolute;
+  left: -210px;
+  width: 420px;
+  height: 270px;
+  transform-style: preserve-3d;
+}
+
+.laptop-base {
+  top: 0;
+  transform-origin: top;
+  transform: rotateX(90deg);
+  border: 1px solid #3a4d77;
+  border-radius: 4px 4px 14px 14px;
+  background: linear-gradient(#1b2541, #101729);
+}
+
+.laptop-keys {
+  position: absolute;
+  left: 26px;
+  right: 26px;
+  top: 22px;
+  height: 128px;
+  background: repeating-linear-gradient(90deg, transparent 0 26px, #101729 26px 31px),
+    repeating-linear-gradient(rgba(34, 232, 245, 0.67) 0 2px, #0a1020 2px 21px, #101729 21px 26px);
+}
+
+.laptop-pad {
+  position: absolute;
+  left: 145px;
+  top: 170px;
+  width: 130px;
+  height: 78px;
+  border: 1px solid #3a4d77;
+  border-radius: 6px;
+}
+
+.laptop-edge {
+  position: absolute;
+  left: 0;
+  top: 100%;
+  width: 100%;
+  height: 11px;
+  transform-origin: top;
+  transform: rotateX(-90deg);
+  background: linear-gradient(90deg, #22e8f5, #8b5cf6, #ff2fd0);
+}
+
+.laptop-lid {
+  top: -270px;
+  transform-origin: bottom;
+  transform: rotateX(-90deg);
+}
+
+.laptop-screen,
+.laptop-shell {
+  position: absolute;
+  inset: 0;
+  border-radius: 12px 12px 4px 4px;
+  backface-visibility: hidden;
+}
+
+.laptop-screen {
+  overflow: hidden;
+  padding: 14px;
+  border: 8px solid #18213a;
+  background: #060913;
+  box-shadow: 0 0 60px rgba(34, 232, 245, 0.35);
+  font: 13px/1.6 ui-monospace, Consolas, monospace;
+  white-space: pre-wrap;
+  color: #dfe9ff;
+}
+
+.laptop-shell {
+  display: grid;
+  place-items: center;
+  transform: rotateY(180deg);
+  border: 1px solid #3a4d77;
+  background: linear-gradient(140deg, #222d4d, #111829);
+  font-family: var(--font-orbitron);
+  font-size: 44px;
+  font-weight: 700;
+  color: #22e8f5;
+  text-shadow: 0 0 24px #22e8f5;
+}
+
+/* Opening animation. If scripts never load, it gets out of the way by itself. */
+.intro {
+  animation: intro-failsafe 0s 8s forwards;
+}
+
+@keyframes intro-failsafe {
+  to {
+    visibility: hidden;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .intro {
+    display: none;
+  }
+}

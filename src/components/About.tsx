@@ -1,6 +1,7 @@
 "use client";
 
 import { Bot, Code2, Workflow, Sparkles } from "lucide-react";
+import Laptop3D from "./Laptop3D";
 import RevealOnScroll from "./RevealOnScroll";
 
 const tags = [
@@ -24,123 +25,9 @@ export default function About() {
         </RevealOnScroll>
 
         <div className="grid min-w-0 items-center gap-16 lg:grid-cols-2">
-          <RevealOnScroll
-            y={40}
-            className="relative mx-auto min-w-0 w-full max-w-md"
-          >
-            <div className="relative">
-              {/* Ambient glow behind the terminal */}
-              <div className="absolute inset-0 -z-10 rounded-full bg-radial-fade blur-2xl" />
-
-              <div className="relative overflow-hidden rounded-xl border border-white/10 bg-panel/80 shadow-glow-cyan backdrop-blur-sm">
-                <div className="absolute inset-0 bg-grid-pattern bg-grid opacity-10" />
-
-                {/* Terminal title bar */}
-                <div className="relative flex items-center gap-2 border-b border-white/10 bg-white/[0.03] px-4 py-3">
-                  <span className="h-2.5 w-2.5 rounded-full bg-red-400/70" />
-                  <span className="h-2.5 w-2.5 rounded-full bg-yellow-400/70" />
-                  <span className="h-2.5 w-2.5 rounded-full bg-green-400/70" />
-                  <span className="ml-3 font-body text-xs text-gray-500">
-                    haider.ts
-                  </span>
-                </div>
-
-                {/* Code body */}
-                <div className="relative overflow-hidden">
-                  <div className="scan-line bg-gradient-to-b from-transparent via-cyan-neon/10 to-transparent" />
-
-                  <div className="relative overflow-x-auto px-6 py-6 font-mono text-[11px] leading-relaxed sm:text-[13px]">
-                    <pre className="whitespace-pre">
-                      <code>
-                        <span className="text-violet-neon">const</span>{" "}
-                        <span className="text-white">developer</span>{" "}
-                        <span className="text-gray-500">=</span>{" "}
-                        <span className="text-gray-500">{"{"}</span>
-                        {"\n"}
-                        {"  "}
-                        <span className="text-cyan-neon">name</span>
-                        <span className="text-gray-500">:</span>{" "}
-                        <span className="text-magenta-neon">
-                          &quot;Haider Sajjad Azmat&quot;
-                        </span>
-                        <span className="text-gray-500">,</span>
-                        {"\n"}
-                        {"  "}
-                        <span className="text-cyan-neon">role</span>
-                        <span className="text-gray-500">:</span>{" "}
-                        <span className="text-magenta-neon">
-                          &quot;AI & Automation Engineer | Full-Stack
-                          Developer&quot;
-                        </span>
-                        <span className="text-gray-500">,</span>
-                        {"\n"}
-                        {"  "}
-                        <span className="text-cyan-neon">stack</span>
-                        <span className="text-gray-500">:</span>{" "}
-                        <span className="text-gray-500">[</span>
-                        <span className="text-magenta-neon">
-                          &quot;React&quot;
-                        </span>
-                        <span className="text-gray-500">,</span>{" "}
-                        <span className="text-magenta-neon">
-                          &quot;Next.js&quot;
-                        </span>
-                        <span className="text-gray-500">,</span>{" "}
-                        <span className="text-magenta-neon">
-                          &quot;Node.js&quot;
-                        </span>
-                        <span className="text-gray-500">,</span>{" "}
-                        <span className="text-magenta-neon">
-                          &quot;AI&quot;
-                        </span>
-                        <span className="text-gray-500">],</span>
-                        {"\n"}
-                        {"  "}
-                        <span className="text-cyan-neon">focus</span>
-                        <span className="text-gray-500">:</span>{" "}
-                        <span className="text-gray-500">[</span>
-                        <span className="text-magenta-neon">
-                          &quot;Automation&quot;
-                        </span>
-                        <span className="text-gray-500">,</span>{" "}
-                        <span className="text-magenta-neon">
-                          &quot;Artificial Intelligence&quot;
-                        </span>
-                        <span className="text-gray-500">],</span>
-                        {"\n"}
-                        {"  "}
-                        <span className="text-cyan-neon">available</span>
-                        <span className="text-gray-500">:</span>{" "}
-                        <span className="text-violet-neon">true</span>
-                        <span className="text-gray-500">,</span>
-                        {"\n"}
-                        <span className="text-gray-500">{"};"}</span>
-                        {"\n"}
-                        {"\n"}
-                        <span className="text-gray-600">
-                          {
-                            "// crafting intelligent systems & scalable web applications"
-                          }
-                        </span>
-                        {"\n"}
-                        <span className="animate-pulse-glow text-cyan-neon">
-                          ▍
-                        </span>
-                      </code>
-                    </pre>
-                  </div>
-                </div>
-
-                {/* Status footer */}
-                <div className="relative flex items-center gap-2 border-t border-white/10 bg-white/[0.03] px-4 py-2.5">
-                  <span className="h-1.5 w-1.5 animate-pulse-glow rounded-full bg-green-400 shadow-[0_0_8px_rgba(74,222,128,0.8)]" />
-                  <span className="font-body text-[11px] uppercase tracking-widest text-gray-400">
-                    Status: Available for hire
-                  </span>
-                </div>
-              </div>
-            </div>
-          </RevealOnScroll>
+          <div className="min-w-0">
+            <Laptop3D />
+          </div>
 
           <RevealOnScroll y={40} delay={0.1} className="min-w-0">
             <h3 className="font-display text-2xl font-semibold text-white sm:text-3xl">

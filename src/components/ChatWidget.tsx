@@ -11,6 +11,8 @@ import {
 } from "react";
 import { MessageSquare, X, Send, Bot, Sparkles, ArrowRight } from "lucide-react";
 
+import { OPEN_CHAT_EVENT } from "./Assistant";
+
 const WEBHOOK_URL = process.env.NEXT_PUBLIC_CHAT_WEBHOOK_URL;
 const EMAIL_REGEX = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
@@ -61,6 +63,16 @@ function renderMarkdown(text: string): ReactNode[] {
 
 export default function ChatWidget() {
   const [isOpen, setIsOpen] = useState(false);
+
+  useEffect(() => {
+    const open = () => {
+      setIsOpen(true);
+      setHasUnread(false);
+    };
+    window.addEventListener(OPEN_CHAT_EVENT, open);
+    return () => window.removeEventListener(OPEN_CHAT_EVENT, open);
+  }, []);
+
   const [step, setStep] = useState<"intro" | "chat">("intro");
   const [userName, setUserName] = useState("");
   const [userEmail, setUserEmail] = useState("");

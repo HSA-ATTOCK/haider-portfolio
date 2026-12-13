@@ -33,6 +33,7 @@ export default function Navbar() {
       <nav className="mx-auto flex max-w-7xl items-center justify-between px-6 lg:px-10">
         <a
           href="#home"
+          data-logo
           className="font-display text-xl font-bold tracking-widest text-white"
         >
           HSA<span className="text-cyan-neon">.</span>

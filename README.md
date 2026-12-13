@@ -7,8 +7,9 @@ A futuristic, animated Next.js portfolio (dark neon cyberpunk theme) built with:
 - **GSAP + ScrollTrigger** for scroll reveal animations
 - **Lenis** for buttery smooth scrolling
 - **lucide-react** for icons
-- **Three.js** scenes: hero particle core, scroll tunnel and contact wave grid (loaded only when near the screen, paused off screen)
-- CSS 3D effects: skills globe, hologram service cards and a revolving project ring
+- **Three.js** scenes: hero particle core, morphing particles, automation workflow, scroll tunnel, liquid orb and contact wave grid (loaded only when near the screen, paused off screen)
+- CSS 3D effects: skills globe, hologram service cards, a revolving project ring, raised buttons and a laptop that opens with the scroll
+- **Logo opening animation** on every page load (skipped for visitors who prefer reduced motion) and a light trail behind the mouse
 - A floating **AI assistant chat widget** with real webhook messaging + email transcripts
 - A **working contact form** that sends real emails via Nodemailer (Zoho SMTP)
 
@@ -55,13 +56,20 @@ src/
       send-email/route.ts             # contact form → Nodemailer (Zoho SMTP)
       send-chat-transcript/route.ts    # emails chat transcripts to owner + visitor
   components/
+    Intro.tsx            # logo opening animation
     Navbar.tsx
     Hero.tsx           # 3D particle core + decoding role text
     About.tsx
+    Laptop3D.tsx         # laptop that opens with the scroll
     Services.tsx
+    Pipeline.tsx         # example automation section
+    automation.ts        # its steps, links and example leads
     Skills.tsx          # skill categories on a 3D globe
     Projects.tsx        # project list, shown on the 3D ring
+    Assistant.tsx        # liquid orb section that opens the chat
     Contact.tsx
+    Button3D.tsx         # raised 3D button or link
+    CursorTrail.tsx      # light trail behind the mouse
     Footer.tsx
     ChatWidget.tsx       # floating AI assistant UI
     DecodeText.tsx       # unscrambling text effect

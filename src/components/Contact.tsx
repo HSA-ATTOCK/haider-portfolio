@@ -10,6 +10,7 @@ import {
   CheckCircle2,
   AlertCircle,
 } from "lucide-react";
+import Button3D from "./Button3D";
 import RevealOnScroll from "./RevealOnScroll";
 import WaveGrid from "./three/WaveGrid";
 
@@ -281,10 +282,11 @@ export default function Contact() {
                 )}
               </div>
 
-              <button
+              <Button3D
+                tone="magenta"
                 type="submit"
                 disabled={isSubmitting}
-                className="btn-neon justify-center"
+                className="mt-2 w-full"
               >
                 {isSubmitting ? (
                   "Sending..."
@@ -293,7 +295,7 @@ export default function Contact() {
                     <Send size={16} /> Send Message
                   </>
                 )}
-              </button>
+              </Button3D>
             </form>
           </RevealOnScroll>
         </div>

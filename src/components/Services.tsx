@@ -1,8 +1,10 @@
 "use client";
 
+import { useState } from "react";
 import { BrainCircuit, Code2, Workflow } from "lucide-react";
 import HologramCard from "./HologramCard";
 import RevealOnScroll from "./RevealOnScroll";
+import MorphParticles from "./three/MorphParticles";
 
 const services = [
   {
@@ -23,12 +25,14 @@ const services = [
 ];
 
 export default function Services() {
+  const [pointedAt, setPointedAt] = useState<number | null>(null);
+
   return (
     <section id="services" className="relative bg-surface py-28">
       <div className="absolute inset-0 bg-grid-pattern bg-grid opacity-20 [mask-image:radial-gradient(ellipse_at_center,black_0%,transparent_70%)]" />
 
       <div className="relative mx-auto max-w-7xl px-6 lg:px-10">
-        <RevealOnScroll className="mb-16 text-center">
+        <RevealOnScroll className="text-center">
           <span className="font-body text-xs uppercase tracking-[0.4em] text-cyan-neon">
             What I Do
           </span>
@@ -37,10 +41,18 @@ export default function Services() {
           </h2>
         </RevealOnScroll>
 
-        <div className="grid gap-8 md:grid-cols-3">
+        <MorphParticles service={pointedAt} />
+
+        <div className="mt-6 grid gap-8 md:grid-cols-3">
           {services.map(({ icon, title, desc }, i) => (
             <RevealOnScroll key={title} delay={i * 0.12} y={50} className="h-full">
-              <HologramCard icon={icon} title={title} desc={desc} />
+              <div
+                className="h-full"
+                onPointerEnter={() => setPointedAt(i)}
+                onPointerLeave={() => setPointedAt(null)}
+              >
+                <HologramCard icon={icon} title={title} desc={desc} />
+              </div>
             </RevealOnScroll>
           ))}
         </div>
