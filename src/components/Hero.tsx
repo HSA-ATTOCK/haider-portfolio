@@ -28,7 +28,7 @@ const socials = [
   { icon: Github, href: "https://github.com/HSA-ATTOCK", label: "GitHub" },
   {
     icon: FileText,
-    href: "https://docs.google.com/document/d/1EbMYiSdpon65gaUKmz0HZau-FlSlsi7H/view",
+    href: "https://drive.google.com/file/d/1R4En0yEt5az3472uJsF63AIcoWdQKLGP/view?usp=drivesdk",
     label: "Resume",
   },
 ];
