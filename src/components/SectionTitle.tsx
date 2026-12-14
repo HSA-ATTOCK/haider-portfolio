@@ -61,7 +61,7 @@ export default function SectionTitle({
                 {Array.from(word, (letter, i) => (
                   <span
                     key={i}
-                    className={`title-letter inline-block ${
+                    className={`title-letter -mb-[0.2em] inline-block pb-[0.2em] ${
                       places[i] === null ? "" : "text-gradient"
                     }`}
                     style={
