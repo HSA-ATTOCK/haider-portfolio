@@ -38,7 +38,7 @@ export default function SmoothScroll({ children }: { children: React.ReactNode }
 
     // Smooth scroll for in-page anchor links
     const handleAnchorClick = (e: MouseEvent) => {
-      if (e.defaultPrevented) return; // the warp jump has this one
+      if (e.defaultPrevented) return; // the liquid jump has this one
       const target = (e.target as HTMLElement).closest('a[href^="#"]');
       if (!target) return;
       const href = target.getAttribute("href");

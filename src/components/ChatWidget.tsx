@@ -4,7 +4,6 @@ import {
   useState,
   useEffect,
   useRef,
-  useCallback,
   type FormEvent,
   type ReactNode,
   type KeyboardEvent,
@@ -12,11 +11,12 @@ import {
 import { MessageSquare, X, Send, Bot, Sparkles, ArrowRight } from "lucide-react";
 
 import { OPEN_CHAT_EVENT } from "./Assistant";
+import { addMessage, loadChat, onOtherTab, type Message } from "./chat/store";
+import { useChatCopy } from "./chat/useChatCopy";
+import MiniRocket from "./horizon/MiniRocket";
+import { EMAIL } from "./profiles";
 
-const WEBHOOK_URL = process.env.NEXT_PUBLIC_CHAT_WEBHOOK_URL;
 const EMAIL_REGEX = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
-
-type Message = { id: string | number; type: "user" | "bot"; text: string };
 
 // Convert **bold** within a string to <strong> elements
 function parseBold(str: string, key: string): ReactNode[] {
@@ -61,6 +61,12 @@ function renderMarkdown(text: string): ReactNode[] {
   return output;
 }
 
+const welcome = (name: string): Message => ({
+  id: "welcome",
+  type: "bot",
+  text: `Hi ${name}! I'm Haider's AI assistant. Ask me anything about his work, skills, or availability.`,
+});
+
 export default function ChatWidget() {
   const [isOpen, setIsOpen] = useState(false);
 
@@ -75,39 +81,27 @@ export default function ChatWidget() {
 
   const [step, setStep] = useState<"intro" | "chat">("intro");
   const [userName, setUserName] = useState("");
-  const [userEmail, setUserEmail] = useState("");
   const [nameInput, setNameInput] = useState("");
   const [emailInput, setEmailInput] = useState("");
   const [introErrors, setIntroErrors] = useState<{ name?: string; email?: string }>({});
   const [messages, setMessages] = useState<Message[]>([]);
   const [inputValue, setInputValue] = useState("");
   const [isLoading, setIsLoading] = useState(false);
+  const [problem, setProblem] = useState("");
   const [hasUnread, setHasUnread] = useState(false);
 
-  const userMessageCount = useRef(0);
-  const lastSentCount = useRef(-1);
-  const transcriptTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
-  const visibilityTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
-
-  const messagesRef = useRef<Message[]>([]);
-  const userNameRef = useRef("");
-  const userEmailRef = useRef("");
-
+  const isOpenRef = useRef(false);
+  isOpenRef.current = isOpen;
   const messagesEndRef = useRef<HTMLDivElement>(null);
   const chatInputRef = useRef<HTMLInputElement>(null);
-  const sessionId = useRef(
-    typeof crypto !== "undefined" ? crypto.randomUUID() : Math.random().toString(36).slice(2)
-  );
 
+  useChatCopy(messages, isOpen, inputValue, isLoading);
+
+  // Pick up the chat from before a reload, and follow other open tabs
   useEffect(() => {
-    messagesRef.current = messages;
-  }, [messages]);
-  useEffect(() => {
-    userNameRef.current = userName;
-  }, [userName]);
-  useEffect(() => {
-    userEmailRef.current = userEmail;
-  }, [userEmail]);
+    setMessages(loadChat());
+    return onOtherTab(setMessages);
+  }, []);
 
   // Load stored user on mount
   useEffect(() => {
@@ -115,28 +109,14 @@ export default function ChatWidget() {
     const storedEmail = localStorage.getItem("cb_email");
     if (storedName && storedEmail) {
       setUserName(storedName);
-      setUserEmail(storedEmail);
       setStep("chat");
     }
   }, []);
 
-  // Welcome message when entering chat for first time
-  useEffect(() => {
-    if (step === "chat" && messages.length === 0 && userName) {
-      setMessages([
-        {
-          id: "welcome",
-          type: "bot",
-          text: `Hi ${userName}! I'm Haider's AI assistant. Ask me anything about his work, skills, or availability.`,
-        },
-      ]);
-    }
-  }, [step, userName, messages.length]);
-
   // Auto-scroll to latest message
   useEffect(() => {
     messagesEndRef.current?.scrollIntoView({ behavior: "smooth" });
-  }, [messages, isLoading]);
+  }, [messages, isLoading, problem, isOpen]);
 
   // Focus input when chat opens
   useEffect(() => {
@@ -145,89 +125,6 @@ export default function ChatWidget() {
       setHasUnread(false);
     }
   }, [isOpen, step]);
-
-  // ---------- Transcript sending ----------
-  const sendTranscript = useCallback((msgs: Message[], name: string, email: string) => {
-    const userMsgCount = msgs.filter((m) => m.type === "user").length;
-    if (userMsgCount === 0 || !email) return;
-    if (userMsgCount <= lastSentCount.current) return;
-
-    lastSentCount.current = userMsgCount;
-
-    fetch("/api/send-chat-transcript", {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ messages: msgs, userName: name, userEmail: email }),
-      keepalive: true,
-    }).catch(() => {});
-  }, []);
-
-  const scheduleTranscript = useCallback(() => {
-    if (transcriptTimer.current) clearTimeout(transcriptTimer.current);
-    transcriptTimer.current = setTimeout(() => {
-      sendTranscript(messagesRef.current, userNameRef.current, userEmailRef.current);
-      transcriptTimer.current = null;
-    }, 60000);
-  }, [sendTranscript]);
-
-  const cancelTranscriptTimer = useCallback(() => {
-    if (transcriptTimer.current) {
-      clearTimeout(transcriptTimer.current);
-      transcriptTimer.current = null;
-    }
-    if (visibilityTimer.current) {
-      clearTimeout(visibilityTimer.current);
-      visibilityTimer.current = null;
-    }
-  }, []);
-
-  // ---------- Page-unload / visibility events ----------
-  useEffect(() => {
-    const sendBeaconNow = () => {
-      if (transcriptTimer.current) clearTimeout(transcriptTimer.current);
-      if (visibilityTimer.current) clearTimeout(visibilityTimer.current);
-
-      const msgs = messagesRef.current;
-      const name = userNameRef.current;
-      const email = userEmailRef.current;
-      const count = msgs.filter((m) => m.type === "user").length;
-
-      if (count === 0 || !email || count <= lastSentCount.current) return;
-      lastSentCount.current = count;
-
-      navigator.sendBeacon?.(
-        "/api/send-chat-transcript",
-        new Blob([JSON.stringify({ messages: msgs, userName: name, userEmail: email })], {
-          type: "application/json",
-        })
-      );
-    };
-
-    const handleBeforeUnload = () => sendBeaconNow();
-    const handlePageHide = () => sendBeaconNow();
-    const handleVisibilityChange = () => {
-      if (document.hidden) {
-        if (visibilityTimer.current) clearTimeout(visibilityTimer.current);
-        visibilityTimer.current = setTimeout(() => {
-          sendTranscript(messagesRef.current, userNameRef.current, userEmailRef.current);
-          visibilityTimer.current = null;
-        }, 30000);
-      } else if (visibilityTimer.current) {
-        clearTimeout(visibilityTimer.current);
-        visibilityTimer.current = null;
-      }
-    };
-
-    window.addEventListener("beforeunload", handleBeforeUnload);
-    window.addEventListener("pagehide", handlePageHide);
-    document.addEventListener("visibilitychange", handleVisibilityChange);
-
-    return () => {
-      window.removeEventListener("beforeunload", handleBeforeUnload);
-      window.removeEventListener("pagehide", handlePageHide);
-      document.removeEventListener("visibilitychange", handleVisibilityChange);
-    };
-  }, [sendTranscript]);
 
   // ---------- Intro form ----------
   const validateIntro = () => {
@@ -250,87 +147,45 @@ export default function ChatWidget() {
     localStorage.setItem("cb_name", name);
     localStorage.setItem("cb_email", email);
     setUserName(name);
-    setUserEmail(email);
     setStep("chat");
   };
 
   // ---------- Messaging ----------
-  const sendMessage = async () => {
-    const text = inputValue.trim();
-    if (!text || isLoading) return;
-
-    if (!WEBHOOK_URL) {
-      setMessages((prev) => [
-        ...prev,
-        { id: Date.now(), type: "user", text },
-        {
-          id: Date.now() + 1,
-          type: "bot",
-          text: "The AI assistant isn't connected yet — set NEXT_PUBLIC_CHAT_WEBHOOK_URL in your environment to enable live replies.",
-        },
-      ]);
-      setInputValue("");
-      return;
-    }
-
-    const userMsg: Message = { id: Date.now(), type: "user", text };
-    setMessages((prev) => [...prev, userMsg]);
-    setInputValue("");
+  const ask = async (chat: Message[]) => {
     setIsLoading(true);
-
-    const currentIndex = userMessageCount.current;
-    userMessageCount.current += 1;
-
+    setProblem("");
     try {
-      const res = await fetch(WEBHOOK_URL, {
+      const res = await fetch("/api/chat", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
-          message: text,
           name: userName,
-          email: userEmail,
-          sessionId: sessionId.current,
-          messageIndex: currentIndex,
+          messages: chat.slice(-20).map(({ type, text }) => ({ type, text })),
         }),
+        signal: AbortSignal.timeout(45_000),
       });
-
-      let botText = "Sorry, I didn't get a response. Please try again.";
-
-      if (res.ok) {
-        const raw = await res.text();
-        try {
-          const data = JSON.parse(raw);
-          botText =
-            data.output ??
-            data.message ??
-            data.text ??
-            data.reply ??
-            data.response ??
-            (Array.isArray(data) && data[0]?.output) ??
-            (Array.isArray(data) && data[0]?.message) ??
-            (Array.isArray(data) && data[0]?.text) ??
-            (Array.isArray(data) && data[0]?.content?.parts?.[0]?.text) ??
-            botText;
-        } catch {
-          if (raw.trim()) botText = raw.trim();
-        }
+      if (res.status === 429) {
+        setProblem("That's a lot of messages at once. Please wait a few minutes, then try again.");
+        return;
       }
-
-      const botMsg: Message = { id: Date.now() + 1, type: "bot", text: String(botText) };
-      setMessages((prev) => [...prev, botMsg]);
-      if (!isOpen) setHasUnread(true);
+      if (!res.ok) throw new Error(String(res.status));
+      const { reply } = await res.json();
+      setMessages(addMessage("bot", reply));
+      if (!isOpenRef.current) setHasUnread(true);
     } catch {
-      setMessages((prev) => [
-        ...prev,
-        {
-          id: Date.now() + 1,
-          type: "bot",
-          text: "Connection error. Please check your network and try again.",
-        },
-      ]);
+      setProblem(`I couldn't answer just now. Try again, or email Haider at ${EMAIL}.`);
     } finally {
       setIsLoading(false);
     }
+  };
+
+  const sendMessage = () => {
+    const text = inputValue.trim();
+    if (!text || isLoading) return;
+    const chat = addMessage("user", text);
+    setMessages(chat);
+    setInputValue("");
+    ask(chat);
   };
 
   const handleKeyDown = (e: KeyboardEvent<HTMLInputElement>) => {
@@ -341,17 +196,13 @@ export default function ChatWidget() {
   };
 
   const toggleChat = () => {
-    if (isOpen) {
-      scheduleTranscript();
-    } else {
-      cancelTranscriptTimer();
-    }
     setIsOpen((prev) => !prev);
     if (!isOpen) setHasUnread(false);
   };
 
   return (
     <>
+      <MiniRocket hidden={isOpen} />
       <button
         onClick={toggleChat}
         aria-label="Toggle chat"
@@ -395,7 +246,8 @@ export default function ChatWidget() {
               <div>
                 <h3 className="font-display text-base font-semibold text-white">Before we chat</h3>
                 <p className="mt-1 font-body text-sm text-gray-400">
-                  Please introduce yourself so I can assist you better.
+                  Tell me who you are. We&apos;ll both get a copy of the chat by email
+                  when it ends.
                 </p>
               </div>
 
@@ -443,7 +295,7 @@ export default function ChatWidget() {
           ) : (
             <>
               <div className="flex-1 space-y-3 overflow-y-auto p-4">
-                {messages.map((msg) => (
+                {[welcome(userName), ...messages].map((msg) => (
                   <div
                     key={msg.id}
                     className={`flex items-end gap-2 ${msg.type === "user" ? "justify-end" : ""}`}
@@ -454,7 +306,7 @@ export default function ChatWidget() {
                       </div>
                     )}
                     <div
-                      className={`max-w-[80%] rounded-lg px-3 py-2 font-body text-sm ${
+                      className={`max-w-[80%] rounded-lg px-3 py-2 font-body text-sm [overflow-wrap:anywhere] ${
                         msg.type === "bot"
                           ? "bg-white/[0.05] text-gray-200"
                           : "bg-cyan-neon/10 text-cyan-neon"
@@ -477,6 +329,21 @@ export default function ChatWidget() {
                     </div>
                   </div>
                 )}
+                {problem && (
+                  <div
+                    role="alert"
+                    className="rounded-lg border border-red-400/40 px-3 py-2 font-body text-sm text-gray-200"
+                  >
+                    <p>{problem}</p>
+                    <button
+                      type="button"
+                      onClick={() => ask(messages)}
+                      className="mt-1 py-1 font-semibold text-cyan-neon underline underline-offset-4"
+                    >
+                      Try again
+                    </button>
+                  </div>
+                )}
                 <div ref={messagesEndRef} />
               </div>
 
@@ -488,8 +355,9 @@ export default function ChatWidget() {
                   value={inputValue}
                   onChange={(e) => setInputValue(e.target.value)}
                   onKeyDown={handleKeyDown}
-                  disabled={isLoading}
-                  className="flex-1 rounded-md border border-white/10 bg-white/[0.03] px-3 py-2 font-body text-sm text-white placeholder:text-gray-500 outline-none focus:border-cyan-neon/60"
+                  maxLength={1000}
+                  aria-label="Your message"
+                  className="min-w-0 flex-1 rounded-md border border-white/10 bg-white/[0.03] px-3 py-2 font-body text-sm text-white placeholder:text-gray-500 outline-none focus:border-cyan-neon/60"
                 />
                 <button
                   onClick={sendMessage}

@@ -1,0 +1,171 @@
+/* The footer: a planet rising over the edge of the page. */
+.horizon {
+  --rise: 0;
+  position: relative;
+  isolation: isolate;
+  display: flex;
+  min-height: 660px;
+  min-height: max(100svh, 660px);
+  flex-direction: column;
+  align-items: center;
+  overflow: hidden;
+  background: rgb(var(--void));
+  font-family: var(--font-space);
+  text-align: center;
+}
+
+/* Sunrise behind the planet */
+.horizon::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -2;
+  background: radial-gradient(22% 24% at 50% 62%, rgb(var(--c1) / 0.7), transparent),
+    radial-gradient(60% 46% at 50% 64%, rgb(var(--c2) / 0.5), transparent);
+  opacity: var(--rise);
+}
+
+.horizon canvas {
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  width: 100%;
+  height: 100%;
+}
+
+.horizon-say {
+  margin-top: clamp(112px, 19vh, 190px);
+  padding: 0 20px;
+}
+
+.horizon-title {
+  margin-bottom: 14px;
+  font-family: var(--font-orbitron);
+  font-size: clamp(27px, 4.6vw, 58px);
+  font-weight: 700;
+  line-height: 1.15;
+  color: #ffffff;
+  text-wrap: balance;
+}
+
+.horizon-mail {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+}
+
+.horizon-mail a {
+  border-bottom: 2px solid rgb(var(--c1) / 0.6);
+  font-size: clamp(18px, 3vw, 32px);
+  font-weight: 700;
+  color: #ffffff;
+  transition: border-color 0.2s;
+}
+
+.horizon-mail a:hover {
+  border-color: rgb(var(--c1));
+}
+
+.horizon-mail button {
+  height: 44px;
+  min-width: 78px;
+  padding: 0 14px;
+  border-radius: 22px;
+  background: rgb(255 255 255 / 0.14);
+  font-size: 15px;
+  font-weight: 700;
+  color: #ffffff;
+  transition: background-color 0.2s, color 0.2s;
+}
+
+.horizon-mail button:hover {
+  background: rgb(255 255 255 / 0.26);
+}
+
+.horizon-mail button.is-done {
+  background: rgb(var(--c1));
+  color: rgb(var(--void));
+}
+
+.horizon :focus-visible {
+  outline: 2px solid rgb(var(--c1));
+  outline-offset: 4px;
+}
+
+/* Stands on the top of the planet, which sky.ts draws at the same height */
+.horizon-rocket {
+  position: absolute;
+  left: 50%;
+  top: calc(62% + (1 - var(--rise)) * 30%);
+  display: grid;
+  width: 120px;
+  margin: -76px 0 0 -60px;
+  justify-items: center;
+  font-size: 15px;
+  font-weight: 700;
+  color: #ffffff;
+}
+
+.horizon-rocket svg {
+  width: 60px;
+  height: 80px;
+}
+
+.horizon-rocket:hover svg {
+  transform: translateY(-8px);
+}
+
+.horizon-rocket span {
+  margin-top: 8px;
+  text-shadow: 0 1px 6px rgb(var(--void)), 0 0 12px rgb(var(--void));
+}
+
+.horizon-ground {
+  width: 100%;
+  margin-top: auto;
+  padding: 0 96px 26px;
+  font-size: 15px;
+  color: #b4bfd0;
+}
+
+.horizon-links {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 0 26px;
+  margin-bottom: 8px;
+}
+
+.horizon-links a {
+  display: inline-flex;
+  min-height: 44px;
+  align-items: center;
+  gap: 9px;
+  font-size: 16px;
+  font-weight: 500;
+  color: #e4eaf4;
+  transition: color 0.2s;
+}
+
+.horizon-links a:hover {
+  color: rgb(var(--c1));
+}
+
+/* Phones: the last line starts at the left, clear of the chat button */
+@media (max-width: 760px) {
+  .horizon-ground {
+    padding: 0 20px 24px;
+  }
+
+  .horizon-ground p {
+    max-width: calc(100% - 76px);
+    text-align: left;
+  }
+
+  .horizon-links {
+    max-width: 330px;
+    margin: 0 auto 14px;
+    gap: 0 22px;
+  }
+}

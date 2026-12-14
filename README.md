@@ -7,13 +7,10 @@ A futuristic, animated Next.js portfolio (dark neon cyberpunk theme) built with:
 - **GSAP + ScrollTrigger** for scroll reveal animations
 - **Lenis** for buttery smooth scrolling
 - **lucide-react** for icons
-- **Three.js** scenes: hero particle core, morphing particles, automation workflow, scroll tunnel, liquid orb, contact wave grid, thinking network and block name (loaded only when near the screen, paused off screen)
-- **Particle portrait**: dots build the hero photo, then blend into the real one
-- **Colour switcher** with four themes, remembered between visits. Colours live in `src/app/globals.css` (CSS) and `src/components/theme.ts` (canvas and WebGL): change both
-- CSS 3D effects: skills globe, hologram service cards, a revolving project ring, raised buttons, an app that comes apart into its layers and a laptop that opens with the scroll
-- **Warp jump** between sections from the menu, and a paper plane when a contact message is sent
+- **Three.js** scenes: hero particle core, morphing particles, automation workflow, scroll tunnel, liquid orb and contact wave grid (loaded only when near the screen, paused off screen)
+- CSS 3D effects: skills globe, hologram service cards, a revolving project ring, raised buttons and a laptop that opens with the scroll
 - **Logo opening animation** on every page load (skipped for visitors who prefer reduced motion) and a light trail behind the mouse
-- A floating **AI assistant chat widget** with real webhook messaging + email transcripts
+- A floating **AI assistant chat widget** powered by Google Gemini, with one emailed copy when a chat ends
 - A **working contact form** that sends real emails via Nodemailer (Zoho SMTP)
 
 ## Getting started
@@ -32,7 +29,8 @@ Copy `.env.local.example` to `.env.local` and fill in:
 
 - `EMAIL_USER` / `EMAIL_PASS` — a Zoho Mail address + app-specific password (Zoho: Settings > Security > App Passwords). Used to send both contact-form emails and chat transcripts. If you use a different provider, change the `host` in `src/app/api/send-email/route.ts` and `src/app/api/send-chat-transcript/route.ts`.
 - `EMAIL_TO` — where you want to receive notifications (can be the same as `EMAIL_USER`).
-- `NEXT_PUBLIC_CHAT_WEBHOOK_URL` — the webhook (e.g. an n8n workflow) that powers the AI assistant's replies. Without this set, the widget still works but tells visitors the assistant isn't connected yet.
+- `GEMINI_API_KEY` — a Google Gemini API key (from [Google AI Studio](https://aistudio.google.com/apikey)) that powers the AI assistant's replies. It is only used on the server. What the assistant knows is in `src/app/api/chat/about.ts`.
+- `GEMINI_MODEL` — optional, to use a model other than `gemini-3.8-flash`.
 
 `.env.local` is already git-ignored — never commit real credentials.
 
@@ -57,14 +55,12 @@ src/
     globals.css       # theme tokens, glow/gradient utilities
     api/
       send-email/route.ts             # contact form → Nodemailer (Zoho SMTP)
+      chat/route.ts                    # AI assistant replies from Gemini
+      chat/about.ts                    # what the assistant knows
       send-chat-transcript/route.ts    # emails chat transcripts to owner + visitor
   components/
     Intro.tsx            # logo opening animation
     Navbar.tsx
-    ThemeSwitcher.tsx    # colour choices in the menu
-    theme.ts             # theme colours for canvas and WebGL
-    WarpJump.tsx         # star flight between sections
-    scrollControl.ts     # instant jumps for the warp
     Hero.tsx           # 3D particle core + decoding role text
     About.tsx
     Laptop3D.tsx         # laptop that opens with the scroll
@@ -73,7 +69,6 @@ src/
     automation.ts        # its steps, links and example leads
     Skills.tsx          # skill categories on a 3D globe
     Projects.tsx        # project list, shown on the 3D ring
-    AppLayers.tsx        # app that comes apart into layers
     Assistant.tsx        # liquid orb section that opens the chat
     Contact.tsx
     Button3D.tsx         # raised 3D button or link

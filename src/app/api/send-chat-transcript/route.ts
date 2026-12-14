@@ -1,6 +1,11 @@
 import nodemailer from "nodemailer";
 
-type ChatMessage = { type: "user" | "bot"; text: string };
+import { fromThisSite, limiter, oneLine, readMessages, type ChatMessage } from "../guard";
+
+export const maxDuration = 60;
+
+const EMAIL_REGEX = /^[^\s@<>",;]+@[^\s@<>",;]+\.[^\s@<>",;]+$/;
+const allowed = limiter(10, 60);
 
 function createTransporter() {
   return nodemailer.createTransport({
@@ -14,17 +19,22 @@ function createTransporter() {
   });
 }
 
-function formatTime() {
-  return new Date().toLocaleString("en-US", {
-    dateStyle: "medium",
-    timeStyle: "short",
-  });
+// Haider reads his copy in Pakistan time, visitors in their own
+function formatTime(timeZone: string) {
+  const options = { dateStyle: "medium", timeStyle: "short" } as const;
+  try {
+    return new Date().toLocaleString("en-US", { ...options, timeZone });
+  } catch {
+    return `${new Date().toLocaleString("en-US", { ...options, timeZone: "UTC" })} UTC`;
+  }
 }
+
+const escapeHtml = (text: string) =>
+  text.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
 
 // Convert basic markdown to HTML for email display
 function mdToHtml(text: string) {
-  const escaped = text.replace(/</g, "&lt;").replace(/>/g, "&gt;");
-  const lines = escaped.split("\n");
+  const lines = escapeHtml(text).split("\n");
   const output: string[] = [];
   let listItems: string[] = [];
 
@@ -90,7 +100,13 @@ const EMAIL_STYLES = `
   body { background-color: #05060a !important; color: #e6f7fb !important; }
 `;
 
-function ownerTranscriptHTML(userName: string, userEmail: string, messages: ChatMessage[]) {
+function ownerTranscriptHTML(
+  userName: string,
+  userEmail: string,
+  messages: ChatMessage[],
+  time: string,
+  continued: boolean
+) {
   return `<!DOCTYPE html>
 <html lang="en">
 <head>
@@ -101,7 +117,7 @@ function ownerTranscriptHTML(userName: string, userEmail: string, messages: Chat
 <body style="margin: 0; padding: 0; background-color: #05060a;">
   <div style="font-family: Arial, sans-serif; max-width: 640px; margin: 0 auto; background-color: #05060a; color: #e6f7fb; padding: 30px; border-radius: 12px;">
     <h2 style="color: #22e8f5; border-bottom: 2px solid #22e8f5; padding-bottom: 10px; margin-top: 0;">
-      💬 New Chat Transcript
+      💬 ${continued ? "Chat Continued" : "New Chat Transcript"}
     </h2>
     <table style="width: 100%; border-collapse: collapse; margin-bottom: 24px; background-color: #0d1220; border-radius: 8px;">
       <tr>
@@ -114,7 +130,7 @@ function ownerTranscriptHTML(userName: string, userEmail: string, messages: Chat
       </tr>
       <tr>
         <td style="padding: 8px 16px; font-weight: bold; color: #22e8f5;">Time:</td>
-        <td style="padding: 8px 16px; color: #e6f7fb;">${formatTime()}</td>
+        <td style="padding: 8px 16px; color: #e6f7fb;">${time}</td>
       </tr>
       <tr>
         <td style="padding: 8px 16px; font-weight: bold; color: #22e8f5;">Messages:</td>
@@ -128,14 +144,20 @@ function ownerTranscriptHTML(userName: string, userEmail: string, messages: Chat
       ${buildTranscriptRows(messages, userName)}
     </table>
     <p style="margin-top: 28px; font-size: 12px; color: rgba(255,255,255,0.35); text-align: center;">
-      Sent automatically from your portfolio chatbot · ${formatTime()}
+      Sent automatically from your portfolio chatbot · ${time}
     </p>
   </div>
 </body>
 </html>`;
 }
 
-function visitorTranscriptHTML(userName: string, userEmail: string, messages: ChatMessage[]) {
+function visitorTranscriptHTML(
+  userName: string,
+  userEmail: string,
+  messages: ChatMessage[],
+  time: string,
+  continued: boolean
+) {
   return `<!DOCTYPE html>
 <html lang="en">
 <head>
@@ -146,7 +168,7 @@ function visitorTranscriptHTML(userName: string, userEmail: string, messages: Ch
 <body style="margin: 0; padding: 0; background-color: #05060a;">
   <div style="font-family: Arial, sans-serif; max-width: 640px; margin: 0 auto; background-color: #05060a; color: #e6f7fb; padding: 30px; border-radius: 12px;">
     <h2 style="color: #22e8f5; border-bottom: 2px solid #22e8f5; padding-bottom: 10px; margin-top: 0;">
-      💬 Your Conversation with Haider's Assistant
+      💬 Your Conversation with Haider's Assistant${continued ? " (continued)" : ""}
     </h2>
     <table style="width: 100%; border-collapse: collapse; margin-bottom: 24px; background-color: #0d1220; border-radius: 8px;">
       <tr>
@@ -159,7 +181,7 @@ function visitorTranscriptHTML(userName: string, userEmail: string, messages: Ch
       </tr>
       <tr>
         <td style="padding: 8px 16px; font-weight: bold; color: #22e8f5;">Time:</td>
-        <td style="padding: 8px 16px; color: #e6f7fb;">${formatTime()}</td>
+        <td style="padding: 8px 16px; color: #e6f7fb;">${time}</td>
       </tr>
     </table>
     <h3 style="color: #22e8f5; margin-bottom: 16px;">Conversation</h3>
@@ -173,52 +195,85 @@ function visitorTranscriptHTML(userName: string, userEmail: string, messages: Ch
       <p style="margin: 4px 0; font-size: 14px; color: #e6f7fb;">💼 <a href="https://www.upwork.com/freelancers/~011382bef96a02b3f6" style="color: #22e8f5;">Hire on Upwork</a></p>
     </div>
     <p style="margin-top: 24px; font-size: 12px; color: rgba(255,255,255,0.35); text-align: center;">
-      This email was sent automatically from haidersajjad.com · ${formatTime()}
+      This email was sent automatically from haidersajjad.com · ${time}
     </p>
   </div>
 </body>
 </html>`;
 }
 
-export async function POST(req: Request) {
+/** Sends an email, trying a second time if the first try fails. */
+async function deliver(
+  transporter: ReturnType<typeof createTransporter>,
+  mail: nodemailer.SendMailOptions
+) {
   try {
-    const body = await req.json();
-    const { messages, userName, userEmail } = body as {
-      messages: ChatMessage[];
-      userName: string;
-      userEmail: string;
-    };
-
-    if (!userName || !userEmail || !Array.isArray(messages)) {
-      return Response.json({ error: "Invalid request" }, { status: 400 });
-    }
-
-    const userMessages = messages.filter((m) => m.type === "user");
-    if (userMessages.length === 0) {
-      return Response.json({ skipped: true });
-    }
-
-    const transporter = createTransporter();
-
-    await Promise.all([
-      transporter.sendMail({
-        from: `"Portfolio Chatbot" <${process.env.EMAIL_USER}>`,
-        to: process.env.EMAIL_TO,
-        subject: `💬 Chat Transcript — ${userName} (${userEmail})`,
-        html: ownerTranscriptHTML(userName, userEmail, messages),
-      }),
-      transporter.sendMail({
-        from: `"Haider Sajjad" <${process.env.EMAIL_USER}>`,
-        to: userEmail,
-        replyTo: process.env.EMAIL_TO,
-        subject: "Your conversation with Haider's AI Assistant",
-        html: visitorTranscriptHTML(userName, userEmail, messages),
-      }),
-    ]);
-
-    return Response.json({ success: true });
-  } catch (err) {
-    console.error("Chat transcript email error:", err);
-    return Response.json({ error: "Failed to send" }, { status: 500 });
+    await transporter.sendMail(mail);
+  } catch {
+    await new Promise((resolve) => setTimeout(resolve, 1500));
+    await transporter.sendMail(mail);
   }
+}
+
+export async function POST(req: Request) {
+  if (!fromThisSite(req)) return Response.json({ error: "Not allowed" }, { status: 403 });
+  if (!allowed(req)) return Response.json({ error: "Too many requests" }, { status: 429 });
+
+  const body = await req.json().catch(() => null);
+  const messages = readMessages(body?.messages);
+  const name = oneLine(body?.userName, 80);
+  const email = oneLine(body?.userEmail, 200);
+  const chatId = oneLine(body?.chatId, 60).replace(/[^\w-]/g, "");
+  const from = Number(body?.from);
+  if (
+    !messages?.length ||
+    !name ||
+    !EMAIL_REGEX.test(email) ||
+    !chatId ||
+    !Number.isInteger(from) ||
+    from < 0
+  ) {
+    return Response.json({ error: "Invalid request" }, { status: 400 });
+  }
+
+  // Set when the visitor came back after an earlier copy. This email then holds
+  // only the new messages and joins the earlier one in the inbox.
+  const continued = from > 0;
+  const re = continued ? "Re: " : "";
+  const ids = (to: string) => ({
+    messageId: `<${chatId}.${from}.${to}@haidersajjad.com>`,
+    ...(continued && {
+      inReplyTo: `<${chatId}.0.${to}@haidersajjad.com>`,
+      references: `<${chatId}.0.${to}@haidersajjad.com>`,
+    }),
+  });
+
+  const transporter = createTransporter();
+  const safe = [escapeHtml(name), escapeHtml(email), messages] as const;
+  const results = await Promise.allSettled([
+    deliver(transporter, {
+      ...ids("owner"),
+      from: `"Portfolio Chatbot" <${process.env.EMAIL_USER}>`,
+      to: process.env.EMAIL_TO,
+      replyTo: email,
+      subject: `${re}💬 Chat Transcript — ${name} (${email})`,
+      html: ownerTranscriptHTML(...safe, formatTime("Asia/Karachi"), continued),
+    }),
+    deliver(transporter, {
+      ...ids("visitor"),
+      from: `"Haider Sajjad" <${process.env.EMAIL_USER}>`,
+      to: email,
+      replyTo: process.env.EMAIL_TO,
+      subject: `${re}Your conversation with Haider's AI Assistant`,
+      html: visitorTranscriptHTML(...safe, formatTime(oneLine(body.timeZone, 60)), continued),
+    }),
+  ]);
+
+  const failed = results.flatMap((r) => (r.status === "rejected" ? [r.reason] : []));
+  failed.forEach((reason) => console.error("Chat transcript email error:", reason));
+  // An error makes the browser send this again later, so it is only for when
+  // neither email went out
+  return failed.length === results.length
+    ? Response.json({ error: "Failed to send" }, { status: 500 })
+    : Response.json({ success: true });
 }

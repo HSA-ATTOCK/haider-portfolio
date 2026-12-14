@@ -1,41 +1,62 @@
 "use client";
 
-import BlockName from "./three/BlockName";
-import { ArrowUp } from "lucide-react";
-import { profiles } from "./profiles";
+import { useEffect, useRef, useState } from "react";
+import { EMAIL, profiles } from "./profiles";
+import Rocket from "./horizon/Rocket";
+import { startSky } from "./horizon/sky";
+import "./horizon/horizon.css";
 
-const socials = profiles.filter(({ label }) => label !== "CV");
-
+/** The end of the page: a planet rises, with a rocket back to the top. */
 export default function Footer() {
-  return (
-    <footer className="relative border-t border-white/10 bg-void pb-10 pt-6">
-      <BlockName name="HAIDER" />
-      <div className="mx-auto flex max-w-7xl flex-col items-center justify-between gap-6 px-6 sm:flex-row lg:px-10">
-        <p className="font-body text-sm text-gray-500">
-          © {new Date().getFullYear()} Haider Sajjad Azmat. All Rights Reserved.
-        </p>
+  const footer = useRef<HTMLElement>(null);
+  const sky = useRef<HTMLCanvasElement>(null);
+  const [copied, setCopied] = useState(false);
 
-        <div className="flex items-center gap-4">
-          {socials.map(({ icon: Icon, label, href }) => (
-            <a
-              key={label}
-              href={href}
-              aria-label={label}
-              target="_blank"
-              rel="noopener noreferrer"
-              className="flex h-9 w-9 items-center justify-center rounded-full border border-white/10 text-gray-500 transition-all hover:border-cyan-neon/50 hover:text-cyan-neon"
-            >
-              <Icon size={15} />
+  useEffect(() => {
+    if (footer.current && sky.current) return startSky(footer.current, sky.current);
+  }, []);
+
+  useEffect(() => {
+    if (!copied) return;
+    const timer = setTimeout(() => setCopied(false), 2000);
+    return () => clearTimeout(timer);
+  }, [copied]);
+
+  const copy = async () => {
+    try {
+      await navigator.clipboard.writeText(EMAIL);
+      setCopied(true);
+    } catch {
+      window.location.href = `mailto:${EMAIL}`;
+    }
+  };
+
+  return (
+    <footer ref={footer} className="horizon">
+      <canvas ref={sky} aria-hidden />
+
+      <div className="horizon-say">
+        <p className="horizon-title">Your idea, ready for launch</p>
+        <div className="horizon-mail">
+          <a href={`mailto:${EMAIL}`}>{EMAIL}</a>
+          <button type="button" onClick={copy} className={copied ? "is-done" : ""}>
+            <span aria-live="polite">{copied ? "Copied" : "Copy"}</span>
+          </button>
+        </div>
+      </div>
+
+      <Rocket className="horizon-rocket" />
+
+      <div className="horizon-ground">
+        <div className="horizon-links">
+          {profiles.map(({ icon: Icon, label, href }) => (
+            <a key={label} href={href} target="_blank" rel="noopener noreferrer">
+              <Icon size={18} />
+              {label}
             </a>
           ))}
         </div>
-
-        <a
-          href="#home"
-          className="flex items-center gap-2 font-body text-xs uppercase tracking-widest text-gray-500 transition-colors hover:text-cyan-neon"
-        >
-          Back to top <ArrowUp size={14} />
-        </a>
+        <p>© {new Date().getFullYear()} Haider Sajjad Azmat. All Rights Reserved.</p>
       </div>
     </footer>
   );

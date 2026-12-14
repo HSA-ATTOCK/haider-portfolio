@@ -1,0 +1,272 @@
+/* The floating menu. Navbar.tsx sets its width and height. */
+.island {
+  position: relative;
+  width: max-content;
+  height: 60px;
+  margin: 0 auto;
+  overflow: hidden;
+  border-radius: 30px;
+  background: rgb(var(--panel) / 0.8);
+  -webkit-backdrop-filter: blur(16px) saturate(1.5);
+  backdrop-filter: blur(16px) saturate(1.5);
+  box-shadow: 0 14px 44px rgb(0 0 0 / 0.5), 0 0 40px rgb(var(--c2) / 0.25);
+  font-family: var(--font-space);
+  font-weight: 500;
+  color: #eef2f9;
+  pointer-events: auto;
+  transition: width 0.6s cubic-bezier(0.3, 1.25, 0.4, 1), height 0.5s cubic-bezier(0.3, 1.2, 0.4, 1),
+    background-color 0.3s;
+}
+
+/* The rim, drawn above the contents so the edge stays clean */
+.island::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  box-shadow: inset 0 0 0 1px rgb(255 255 255 / 0.15), inset 0 1px 0 rgb(255 255 255 / 0.25);
+  pointer-events: none;
+}
+
+.island.is-open {
+  background: rgb(var(--panel) / 0.97);
+}
+
+.island :focus-visible {
+  outline: 2px solid rgb(var(--c1));
+  outline-offset: -3px;
+}
+
+.island-row {
+  display: flex;
+  height: 60px;
+  align-items: center;
+  padding: 0 8px 0 24px;
+}
+
+.island-logo {
+  flex: none;
+  font-family: var(--font-orbitron);
+  font-size: 20px;
+  font-weight: 700;
+  letter-spacing: 0.1em;
+  color: #ffffff;
+}
+
+.island-logo span {
+  color: rgb(var(--c1));
+}
+
+/* The full menu and the pill lie on top of each other; one shows at a time. */
+.island-stack {
+  display: grid;
+  flex: none;
+  align-items: center;
+  justify-items: start;
+}
+
+.island-full,
+.island-pill {
+  grid-area: 1 / 1;
+  transition: opacity 0.25s, transform 0.4s;
+}
+
+.island-full {
+  display: flex;
+  align-items: center;
+  padding-left: 14px;
+}
+
+.island-full ul {
+  position: relative;
+  display: flex;
+}
+
+.island-full a {
+  position: relative;
+  z-index: 1;
+  display: grid;
+  height: 44px;
+  place-items: center;
+  padding: 0 clamp(11px, 1.4vw, 18px);
+  transition: color 0.25s;
+}
+
+.island-full a.is-lit {
+  color: rgb(var(--void));
+}
+
+.island-blob {
+  position: absolute;
+  left: 0;
+  top: 0;
+  height: 44px;
+  border-radius: 22px;
+  background: linear-gradient(100deg, rgb(var(--c1)), rgb(var(--c2)));
+  box-shadow: 0 0 26px rgb(var(--c1) / 0.5);
+}
+
+.island-colours {
+  display: grid;
+  width: 44px;
+  height: 44px;
+  margin-left: 6px;
+  place-items: center;
+  border-radius: 50%;
+}
+
+.island-colours::before {
+  content: "";
+  width: 20px;
+  height: 20px;
+  border-radius: 50%;
+  background: conic-gradient(rgb(var(--c1)), rgb(var(--c2)), rgb(var(--c3)), rgb(var(--c1)));
+  transition: transform 0.5s cubic-bezier(0.3, 1.5, 0.5, 1);
+}
+
+.island-colours:hover::before,
+.island-colours[aria-expanded="true"]::before {
+  transform: rotate(180deg) scale(1.3);
+}
+
+.island-pill {
+  display: flex;
+  height: 44px;
+  align-items: center;
+  gap: 10px;
+  padding: 0 14px 0 18px;
+  border-radius: 22px;
+  font-weight: 700;
+  opacity: 0;
+  visibility: hidden;
+}
+
+.is-small .island-pill {
+  opacity: 1;
+  visibility: visible;
+}
+
+.is-small .island-full {
+  opacity: 0;
+  visibility: hidden;
+  transform: scale(0.9);
+  transition: opacity 0.25s, transform 0.4s, visibility 0.25s;
+}
+
+/* How much of the page has been read */
+.island-ring {
+  width: 22px;
+  height: 22px;
+  border-radius: 50%;
+  background: conic-gradient(rgb(var(--c1)) calc(var(--read, 0) * 360deg), rgb(255 255 255 / 0.2) 0);
+  -webkit-mask: radial-gradient(circle, transparent 6.5px, #000 7.5px);
+  mask: radial-gradient(circle, transparent 6.5px, #000 7.5px);
+}
+
+.island-where {
+  animation: island-name 0.4s cubic-bezier(0.2, 1, 0.3, 1);
+}
+
+@keyframes island-name {
+  from {
+    opacity: 0;
+    transform: translateY(14px);
+  }
+}
+
+.island-bars {
+  display: none;
+}
+
+.island-below {
+  position: absolute;
+  top: 60px;
+  left: 0;
+  right: 0;
+  padding: 6px 20px 20px;
+  opacity: 0;
+  visibility: hidden;
+  transform: translateY(-12px);
+  transition: opacity 0.25s, transform 0.4s, visibility 0.25s;
+}
+
+.is-open .island-below {
+  opacity: 1;
+  visibility: visible;
+  transform: none;
+}
+
+.island-below ul {
+  margin-bottom: 18px;
+}
+
+.island-below a {
+  display: grid;
+  height: 48px;
+  place-items: center;
+  border-radius: 24px;
+  font-size: 18px;
+}
+
+.island-below a[aria-current] {
+  background: linear-gradient(100deg, rgb(var(--c1)), rgb(var(--c2)));
+  font-weight: 700;
+  color: rgb(var(--void));
+}
+
+@media (max-width: 767px) {
+  .island-row {
+    justify-content: space-between;
+  }
+
+  .island-full {
+    display: none;
+  }
+
+  .island-pill {
+    opacity: 1;
+    visibility: visible;
+  }
+
+  /* Two bars that turn into a cross */
+  .island-bars {
+    position: relative;
+    display: block;
+    width: 20px;
+    height: 12px;
+    margin-left: 4px;
+  }
+
+  .island-bars::before,
+  .island-bars::after {
+    content: "";
+    position: absolute;
+    left: 0;
+    right: 0;
+    top: 1px;
+    height: 2.5px;
+    border-radius: 2px;
+    background: #ffffff;
+    transition: transform 0.35s;
+  }
+
+  .island-bars::after {
+    top: 9px;
+  }
+
+  .is-open .island-bars::before {
+    transform: translateY(4px) rotate(45deg);
+  }
+
+  .is-open .island-bars::after {
+    transform: translateY(-4px) rotate(-45deg);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .island,
+  .island * {
+    animation: none !important;
+    transition: none !important;
+  }
+}

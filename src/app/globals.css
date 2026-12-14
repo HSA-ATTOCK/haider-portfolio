@@ -510,22 +510,3 @@ body {
 .layer-data i:nth-child(-n + 4) {
   background: var(--tone);
 }
-
-/* Contact form: folds up into a paper plane once a message is sent */
-.message-form {
-  transition: transform 0.6s cubic-bezier(0.2, 0.8, 0.3, 1), opacity 0.4s;
-}
-
-.message-form.is-launched {
-  transform: perspective(900px) rotateX(74deg) rotateZ(28deg) scale(0.12);
-  opacity: 0;
-  pointer-events: none;
-  transition: transform 0.6s cubic-bezier(0.6, 0, 0.9, 0.4), opacity 0.25s 0.33s;
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .message-form,
-  .message-form.is-launched {
-    transition: none;
-  }
-}

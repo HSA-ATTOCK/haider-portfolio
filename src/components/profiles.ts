@@ -1,6 +1,8 @@
 import { FileText } from "lucide-react";
 import { GitHubLogo, LinkedInLogo, UpworkLogo } from "./logos";
 
+export const EMAIL = "me@haidersajjad.com";
+
 /** Haider's profiles and CV. Every link to them on the site comes from here. */
 export const profiles = [
   {
