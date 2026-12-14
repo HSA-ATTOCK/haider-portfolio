@@ -1,7 +1,7 @@
 import { ExternalLink } from "lucide-react";
-import RevealOnScroll from "../RevealOnScroll";
 import BabaStage from "./BabaStage";
 import FitPhones from "./FitPhones";
+import { More, Panel } from "./Panel";
 import { abilities, babaSkills, fitSkills, tools } from "./babaData";
 import "./showcase.css";
 
@@ -25,11 +25,11 @@ function SiteLink({ href, children }: { href: string; children: string }) {
   );
 }
 
-function Skills({ items, center }: { items: string[]; center?: boolean }) {
+function Skills({ items }: { items: string[] }) {
   return (
-    <div className={center ? "text-center" : ""}>
+    <div className="text-center">
       <h4 className="font-body font-bold text-white">Engineering behind it</h4>
-      <ul className={`skill-list ${center ? "justify-center" : ""}`}>
+      <ul className="skill-list">
         {items.map((item) => (
           <li key={item}>{item}</li>
         ))}
@@ -40,26 +40,34 @@ function Skills({ items, center }: { items: string[]; center?: boolean }) {
 
 function Baba() {
   return (
-    <div className="grid grid-cols-1 gap-14">
-      <RevealOnScroll className="text-center">
-        <h3 className="baba-title">Baba</h3>
-        <p className="mx-auto mt-2 max-w-2xl font-display text-xl font-bold leading-snug text-white sm:text-3xl">
+    <Panel entrance="rise">
+      <BabaStage>
+        <h3 className="project-title">Baba</h3>
+        <p className="mt-3 font-display text-lg font-bold leading-snug text-cyan-neon sm:text-xl">
           A whole company of AI agents behind one conversation
         </p>
-        <p className="mx-auto mt-5 max-w-2xl font-body text-lg leading-relaxed text-gray-300">
-          Ask for something in plain words. Baba plans the job, gives it to
-          the right agents in its team of 14 specialists, and brings back the
-          finished work.
+        <p className="mb-7 mt-4 max-w-2xl font-body text-lg leading-relaxed text-gray-300">
+          Ask for something in plain words. Baba gives the job to the right
+          agents in its team of 14, and brings back the finished work.
         </p>
-        <div className="mt-7">
-          <SiteLink href="https://baba.smartbaba.com">Open Baba</SiteLink>
-        </div>
-      </RevealOnScroll>
+        <SiteLink href="https://baba.smartbaba.com">Open Baba</SiteLink>
+      </BabaStage>
 
-      <BabaStage />
+      <More label="More about Baba">
+        <dl className="grid gap-x-12 gap-y-9 sm:grid-cols-2 lg:grid-cols-3">
+          {abilities.map(({ title, text }) => (
+            <div key={title}>
+              <dt className="font-display text-lg font-bold text-cyan-neon">
+                {title}
+              </dt>
+              <dd className="mt-2 font-body leading-relaxed text-gray-300">
+                {text}
+              </dd>
+            </div>
+          ))}
+        </dl>
 
-      <div>
-        <h4 className="text-center font-display text-xl font-bold text-white sm:text-2xl">
+        <h4 className="mt-14 text-center font-display text-xl font-bold text-white sm:text-2xl">
           Connects to the tools a business already uses
         </h4>
         <div className="tool-band">
@@ -73,68 +81,54 @@ function Baba() {
             ))}
           </div>
         </div>
-        <p className="mx-auto max-w-2xl text-center font-body text-sm text-gray-400">
+        <p className="mx-auto mb-12 max-w-2xl text-center font-body text-sm text-gray-400">
           Google tools and databases are built in. Other services connect with
           an API key.
         </p>
-      </div>
 
-      <RevealOnScroll>
-        <dl className="grid gap-x-12 gap-y-9 sm:grid-cols-2 lg:grid-cols-3">
-          {abilities.map(({ title, text }) => (
-            <div key={title}>
-              <dt className="font-display text-lg font-bold text-cyan-neon">
-                {title}
-              </dt>
-              <dd className="mt-2 font-body leading-relaxed text-gray-300">
-                {text}
-              </dd>
-            </div>
-          ))}
-        </dl>
-      </RevealOnScroll>
-
-      <Skills items={babaSkills} center />
-    </div>
+        <Skills items={babaSkills} />
+      </More>
+    </Panel>
   );
 }
 
 function FitAI() {
   return (
-    <div className="grid items-center gap-12 lg:grid-cols-2 lg:gap-16">
-      <RevealOnScroll className="min-w-0 lg:order-2">
-        <h3 className="font-display text-3xl font-bold leading-tight text-white sm:text-4xl">
-          FitAI Coach
-        </h3>
-        <p className="mt-4 max-w-lg font-body text-lg leading-relaxed text-gray-300">
-          A fitness app with an AI coach. Log food, follow guided workouts and
-          see your progress in one place.
-        </p>
-        <ul className="mb-7 mt-6 grid max-w-lg gap-3 font-body text-gray-300">
-          {fitPoints.map((point) => (
-            <li key={point} className="border-l-2 border-cyan-neon/60 pl-4">
-              {point}
-            </li>
-          ))}
-        </ul>
-        <Skills items={fitSkills} />
-        <div className="mt-8">
+    <Panel entrance="swing">
+      <div className="grid items-center gap-12 lg:grid-cols-2 lg:gap-16">
+        <div className="min-w-0 lg:order-2">
+          <h3 className="project-title">FitAI Coach</h3>
+          <p className="mt-4 max-w-lg font-body text-lg leading-relaxed text-gray-300">
+            A fitness app with an AI coach. Log food, follow guided workouts and
+            see your progress in one place.
+          </p>
+          <ul className="mb-8 mt-6 grid max-w-lg gap-3 font-body text-gray-300">
+            {fitPoints.map((point) => (
+              <li key={point} className="border-l-2 border-cyan-neon/60 pl-4">
+                {point}
+              </li>
+            ))}
+          </ul>
           <SiteLink href="https://fit.haidersajjad.com">
             Open FitAI Coach
           </SiteLink>
         </div>
-      </RevealOnScroll>
-      <RevealOnScroll delay={0.1} className="min-w-0">
-        <FitPhones />
-      </RevealOnScroll>
-    </div>
+        <div className="min-w-0">
+          <FitPhones />
+        </div>
+      </div>
+
+      <More label="See how it’s built">
+        <Skills items={fitSkills} />
+      </More>
+    </Panel>
   );
 }
 
-/** The two newest projects, shown large above the ring. */
+/** The two newest projects, each in its own panel above the ring. */
 export default function Showcase() {
   return (
-    <div className="mb-28 mt-20 grid grid-cols-1 gap-28 lg:gap-40">
+    <div className="mb-28 mt-16 grid grid-cols-1 gap-16 lg:mb-36 lg:gap-28">
       <Baba />
       <FitAI />
     </div>

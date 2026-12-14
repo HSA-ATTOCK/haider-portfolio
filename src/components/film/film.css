@@ -41,6 +41,23 @@
 .film .f-hint { position: absolute; left: 0; right: 0; bottom: 5vh; text-align: center; color: #9a9aa6; font-size: 16px; opacity: 0; }
 .film .f-hint .f-button { margin-bottom: 12px; }
 
+/* Profile links in the corner. They pop in one by one (.is-in, set by engine.ts). */
+.film .f-links { position: absolute; left: clamp(12px, 2.4vw, 44px); bottom: 0; display: grid; justify-items: center; gap: 4px; visibility: hidden; transition: visibility 0.3s; }
+.film .f-links.is-in { visibility: inherit; }
+.film .f-links::after { content: ""; width: 1px; height: 64px; margin-top: 6px; background: linear-gradient(rgb(var(--c1)), transparent); transform: scaleY(0); transform-origin: bottom; transition: transform 0.5s; }
+.film .f-links.is-in::after { transform: none; }
+.film .f-links li { opacity: 0; transform: translateY(24px) scale(0.3); transition: opacity 0.25s, transform 0.5s cubic-bezier(0.3, 1.7, 0.5, 1); }
+.film .f-links.is-in li { opacity: 1; transform: none; }
+.film .f-links.is-in li:nth-child(4) { transition-delay: 0.3s; }
+.film .f-links.is-in li:nth-child(3) { transition-delay: 0.4s; }
+.film .f-links.is-in li:nth-child(2) { transition-delay: 0.5s; }
+.film .f-links.is-in li:nth-child(1) { transition-delay: 0.6s; }
+.film .f-links a { position: relative; display: grid; place-items: center; width: 44px; height: 44px; color: #b4bccb; transition: transform 0.25s cubic-bezier(0.3, 1.6, 0.5, 1), color 0.2s, filter 0.2s; }
+.film .f-links b { font-size: 16px; font-weight: 850; letter-spacing: -0.02em; }
+.film .f-links a:hover, .film .f-links a:focus-visible { color: rgb(var(--c1)); filter: drop-shadow(0 0 10px rgb(var(--c1) / 0.7)); transform: translateX(4px) scale(1.18); }
+.film .f-links span { position: absolute; left: calc(100% + 4px); padding: 1px 8px; border-radius: 5px; background: var(--paper); color: var(--ink); font-size: 12px; font-weight: 600; white-space: nowrap; opacity: 0; pointer-events: none; transition: opacity 0.2s; }
+.film .f-links a:hover span, .film .f-links a:focus-visible span { opacity: 1; }
+
 /* Neon backlight, portrait and name */
 .film .f-rim { background: var(--neon); }
 .film .f-paper { position: absolute; inset: 0; overflow: hidden; isolation: isolate; background:

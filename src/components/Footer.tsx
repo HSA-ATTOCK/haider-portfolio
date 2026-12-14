@@ -1,16 +1,10 @@
 "use client";
 
 import BlockName from "./three/BlockName";
-import { Github, Linkedin, Briefcase, ArrowUp } from "lucide-react";
+import { ArrowUp } from "lucide-react";
+import { profiles } from "./profiles";
 
-const socials = [
-  { icon: Linkedin, href: "https://www.linkedin.com/in/haidersajjadazmat/" },
-  {
-    icon: Briefcase,
-    href: "https://www.upwork.com/freelancers/~011382bef96a02b3f6",
-  },
-  { icon: Github, href: "https://github.com/HSA-ATTOCK" },
-];
+const socials = profiles.filter(({ label }) => label !== "CV");
 
 export default function Footer() {
   return (
@@ -22,10 +16,11 @@ export default function Footer() {
         </p>
 
         <div className="flex items-center gap-4">
-          {socials.map(({ icon: Icon, href }, i) => (
+          {socials.map(({ icon: Icon, label, href }) => (
             <a
-              key={i}
+              key={label}
               href={href}
+              aria-label={label}
               target="_blank"
               rel="noopener noreferrer"
               className="flex h-9 w-9 items-center justify-center rounded-full border border-white/10 text-gray-500 transition-all hover:border-cyan-neon/50 hover:text-cyan-neon"

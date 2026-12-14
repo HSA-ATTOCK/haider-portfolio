@@ -1,0 +1,146 @@
+/* Pass on a strap, between the home film and About */
+.pass-stage {
+  position: relative;
+  height: 100vh;
+  height: 100svh;
+  min-height: 680px;
+  overflow: hidden;
+  background: radial-gradient(circle at 70% 50%, rgb(var(--c2) / 0.32), transparent 46%), rgb(var(--void));
+}
+
+.pass-text {
+  max-width: 560px;
+}
+
+.pass-strap {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+}
+
+.pass-strap path {
+  fill: none;
+  stroke-width: 18;
+}
+
+.pass-strap-top {
+  stop-color: rgb(var(--c2));
+  stop-opacity: 0;
+}
+
+.pass-strap-middle {
+  stop-color: rgb(var(--c2));
+}
+
+.pass-strap-end {
+  stop-color: rgb(var(--c1));
+}
+
+.pass {
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: 310px;
+  margin-left: -155px;
+  padding: 16px;
+  border: 1.5px solid rgb(var(--c1) / 0.5);
+  border-radius: 20px;
+  background: linear-gradient(165deg, color-mix(in srgb, rgb(var(--c2)) 24%, rgb(var(--panel))), rgb(var(--void)) 65%);
+  box-shadow: 0 30px 70px rgb(0 0 0 / 0.6), 0 0 44px rgb(var(--c1) / 0.18);
+  font-family: var(--font-space);
+  color: #ffffff;
+  transform-origin: 50% 0;
+  visibility: hidden;
+  cursor: grab;
+  touch-action: pan-y;
+  user-select: none;
+  -webkit-user-select: none;
+  will-change: transform;
+}
+
+.pass:active {
+  cursor: grabbing;
+}
+
+.pass-slot {
+  display: block;
+  width: 54px;
+  height: 9px;
+  margin: 0 auto 12px;
+  border: 1px solid rgb(255 255 255 / 0.28);
+  border-radius: 9px;
+  background: rgb(var(--void));
+}
+
+.pass-photo {
+  height: 200px;
+  overflow: hidden;
+  border-radius: 12px;
+  background: linear-gradient(100deg, color-mix(in srgb, rgb(var(--c1)) 65%, black), color-mix(in srgb, rgb(var(--c3)) 60%, black));
+}
+
+.pass-photo img {
+  width: 84%;
+  height: auto;
+  margin: 12px auto 0;
+  pointer-events: none;
+}
+
+.pass strong {
+  display: block;
+  margin-top: 12px;
+  font-family: var(--font-orbitron);
+  font-size: 26px;
+  font-weight: 800;
+  line-height: 1.15;
+}
+
+.pass p {
+  font-size: 15px;
+  color: #c3cbda;
+}
+
+.pass ul {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+  margin-top: 14px;
+}
+
+.pass a {
+  display: flex;
+  min-height: 46px;
+  align-items: center;
+  gap: 9px;
+  padding: 0 13px;
+  border-radius: 9px;
+  background: rgb(255 255 255 / 0.08);
+  font-weight: 700;
+  transition: background 0.2s, color 0.2s;
+}
+
+.pass li:last-child a {
+  background: rgb(var(--c1));
+  color: rgb(var(--void));
+}
+
+.pass a:hover,
+.pass li:last-child a:hover {
+  background: #ffffff;
+  color: rgb(var(--void));
+}
+
+@media (max-width: 1023px) {
+  .pass-stage {
+    height: 960px;
+    background: radial-gradient(circle at 50% 68%, rgb(var(--c2) / 0.36), transparent 60%), rgb(var(--void));
+  }
+
+  .pass-text {
+    margin: 0 auto;
+    padding-top: 72px;
+    text-align: center;
+  }
+}

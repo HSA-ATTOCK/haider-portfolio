@@ -30,6 +30,7 @@ import {
 import AppLayers from "./AppLayers";
 import ProjectRing from "./ProjectRing";
 import RevealOnScroll from "./RevealOnScroll";
+import SectionTitle from "./SectionTitle";
 import Showcase from "./showcase/Showcase";
 
 type Category =
@@ -366,22 +367,31 @@ export default function Projects() {
       : projects.filter((p) => p.category === active);
 
   return (
-    <section id="portfolio" className="relative overflow-hidden bg-surface py-28">
+    <section id="portfolio" className="relative overflow-clip bg-surface py-28">
       <div className="mx-auto max-w-7xl px-6 lg:px-10">
-        <RevealOnScroll className="mb-12 text-center">
+        <div className="mb-12 text-center">
           <span className="font-body text-xs uppercase tracking-[0.4em] text-cyan-neon">
             My Work
           </span>
-          <h2 className="mt-3 font-display text-4xl font-bold text-white sm:text-5xl">
-            Latest <span className="text-gradient">Projects</span>
-          </h2>
-          <p className="mx-auto mt-4 max-w-xl font-body text-gray-400">
-            {projects.length} projects spanning automation, AI tools, full-stack
-            apps, and design work.
-          </p>
-        </RevealOnScroll>
+          <SectionTitle
+            effect="meet"
+            className="mt-4 text-[12.4vw] font-black leading-[1.08] sm:text-[min(7.4vw,104px)]"
+          >
+            Latest *Projects*
+          </SectionTitle>
+          <RevealOnScroll>
+            <p className="mx-auto mt-5 max-w-2xl font-body text-lg text-gray-300 [text-wrap:balance]">
+              Two of my newest, then all {projects.length}: automation, AI
+              tools, full-stack apps and design work.
+            </p>
+          </RevealOnScroll>
+        </div>
 
         <Showcase />
+
+        <h3 className="mb-7 text-center font-display text-3xl font-bold text-white sm:text-4xl">
+          All projects
+        </h3>
 
         <RevealOnScroll
           delay={0.1}

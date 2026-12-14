@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useRef, useState, type ReactNode } from "react";
 import { Check } from "lucide-react";
 import { agents, jobs } from "./babaData";
 import { startOrbit, type AgentState } from "./orbit";
@@ -10,15 +10,15 @@ const STEP_MS = 1900;
 
 /**
  * Baba's 14 agents circling its core. The visitor picks a job, the right
- * agents light up in turn, and then Baba waits for an approval.
+ * agents light up in turn, and then Baba waits for an approval. The children
+ * introduce it, beside the stage on wide screens.
  */
-export default function BabaStage() {
-  const box = useRef<HTMLDivElement>(null);
+export default function BabaStage({ children }: { children: ReactNode }) {
   const stage = useRef<HTMLDivElement>(null);
   const canvas = useRef<HTMLCanvasElement>(null);
   const items = useRef<(HTMLLIElement | null)[]>([]);
   const states = useRef<AgentState[]>(agents.map(() => 0));
-  const inView = useInView(box, 0.35);
+  const inView = useInView(stage, 0.6);
   const [pick, setPick] = useState(0);
   const [step, setStep] = useState(-1); // -1: the request was just made
   const [answer, setAnswer] = useState<"approved" | "rejected" | null>(null);
@@ -64,7 +64,9 @@ export default function BabaStage() {
         : `${job.steps[step].agent} ${job.steps[step].doing}.`;
 
   return (
-    <div ref={box} role="group" aria-label="Baba demo" className="baba">
+    <div role="group" aria-label="Baba demo" className="baba">
+      <div className="baba-intro">{children}</div>
+
       <div className="baba-jobs">
         {jobs.map(({ label }, i) => (
           <button key={label} aria-pressed={i === pick} onClick={() => start(i)}>
@@ -101,7 +103,13 @@ export default function BabaStage() {
             {status}
           </p>
         </div>
-        {ready && (
+        {!ready ? (
+          <div aria-hidden className="baba-progress">
+            {job.steps.map(({ agent }, i) => (
+              <i key={agent} className={i <= step ? "is-on" : ""} />
+            ))}
+          </div>
+        ) : (
           <div className="baba-buttons">
             {answer ? (
               <button onClick={() => start((pick + 1) % jobs.length)}>

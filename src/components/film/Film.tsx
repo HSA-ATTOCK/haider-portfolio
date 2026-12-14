@@ -3,6 +3,7 @@
 import { useEffect, useRef } from "react";
 import { startFilm } from "./engine";
 import { OUTLINE } from "./outline";
+import { profiles } from "../profiles";
 import "./film.css";
 
 /** A word split into letters that can slide in and out of their own slots. */
@@ -68,6 +69,16 @@ export default function Film() {
               <br />
               or scroll at your own pace
             </div>
+            <ul className="f-links">
+              {profiles.map(({ icon: Icon, label, href }) => (
+                <li key={label}>
+                  <a href={href} target="_blank" rel="noopener noreferrer" aria-label={label}>
+                    {label === "CV" ? <b aria-hidden>CV</b> : <Icon size={20} />}
+                    <span aria-hidden>{label === "CV" ? "Open my CV" : label}</span>
+                  </a>
+                </li>
+              ))}
+            </ul>
           </div>
 
           <div className="f-scene f-rim">

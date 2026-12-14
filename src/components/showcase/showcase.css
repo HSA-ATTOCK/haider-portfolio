@@ -34,7 +34,7 @@
 .phone.is-left,
 .phone.is-right {
   z-index: 1;
-  transform: scale(0.82);
+  transform: translateY(90px) scale(0.82);
   filter: brightness(0.55);
 }
 
@@ -47,6 +47,75 @@
 }
 
 /* Shared by both projects */
+.project-panel {
+  padding: clamp(24px, 4vw, 52px);
+  border: 1px solid rgb(var(--c2) / 0.4);
+  border-radius: 28px;
+  background: linear-gradient(150deg, rgb(var(--c2) / 0.17), transparent 45%), rgb(var(--void));
+  box-shadow: 0 40px 100px rgb(0 0 0 / 0.5);
+}
+
+.project-title {
+  font-family: var(--font-orbitron);
+  font-size: clamp(34px, 4.4vw, 58px);
+  font-weight: 800;
+  line-height: 1.1;
+  color: #ffffff;
+}
+
+.more {
+  margin-top: 36px;
+  text-align: center;
+}
+
+.more > button {
+  display: inline-flex;
+  min-height: 48px;
+  align-items: center;
+  gap: 8px;
+  padding: 0 18px;
+  border-radius: 8px;
+  font-family: var(--font-space);
+  font-weight: 700;
+  color: rgb(var(--c1));
+  transition: background 0.2s;
+}
+
+.more > button:hover {
+  background: rgb(var(--c1) / 0.12);
+}
+
+.more > button svg {
+  transition: transform 0.4s;
+}
+
+.more > button[aria-expanded="true"] svg {
+  transform: rotate(180deg);
+}
+
+.more-fold {
+  display: grid;
+  grid-template-rows: 0fr;
+  grid-template-columns: minmax(0, 1fr);
+  visibility: hidden;
+  text-align: left;
+  transition: grid-template-rows 0.6s cubic-bezier(0.2, 0.8, 0.2, 1), visibility 0.6s;
+}
+
+.more-fold.is-open {
+  grid-template-rows: 1fr;
+  visibility: visible;
+}
+
+.more-fold > div {
+  min-height: 0;
+  overflow: hidden;
+}
+
+.more-fold > div > :first-child {
+  padding-top: 32px;
+}
+
 .site-link {
   display: inline-flex;
   min-height: 50px;
@@ -69,6 +138,7 @@
 .skill-list {
   display: flex;
   flex-wrap: wrap;
+  justify-content: center;
   gap: 8px;
   margin-top: 14px;
   font-family: var(--font-space);
@@ -84,18 +154,9 @@
 }
 
 /* Baba: fourteen agents around one core */
-.baba-title {
-  background: linear-gradient(100deg, rgb(var(--c1)), rgb(var(--c2)) 55%, rgb(var(--c3)));
-  background-clip: text;
-  -webkit-background-clip: text;
-  font-family: var(--font-orbitron);
-  font-size: clamp(72px, 15vw, 190px);
-  font-weight: 900;
-  line-height: 1.05;
-  color: transparent;
-}
-
 .baba {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
   font-family: var(--font-space);
   color: #ffffff;
 }
@@ -116,8 +177,8 @@
 .baba-jobs {
   display: flex;
   flex-wrap: wrap;
-  justify-content: center;
   gap: 10px;
+  margin-top: 32px;
 }
 
 .baba-jobs button[aria-pressed="true"] {
@@ -211,9 +272,7 @@
   align-items: center;
   justify-content: space-between;
   gap: 16px 24px;
-  max-width: 780px;
   min-height: 106px;
-  margin: 0 auto;
   padding: 20px 24px;
   border: 1.5px solid rgb(var(--c2) / 0.45);
   border-radius: 14px;
@@ -243,6 +302,28 @@
 .baba-buttons {
   display: flex;
   gap: 8px;
+}
+
+/* One bar for each agent's part of the job */
+.baba-progress {
+  display: flex;
+  flex: 0 1 240px;
+  height: 46px;
+  align-items: center;
+  gap: 8px;
+}
+
+.baba-progress i {
+  flex: 1;
+  height: 6px;
+  border-radius: 3px;
+  background: rgb(255 255 255 / 0.14);
+  transition: background 0.4s, box-shadow 0.4s;
+}
+
+.baba-progress .is-on {
+  background: rgb(var(--c1));
+  box-shadow: 0 0 14px rgb(var(--c1) / 0.6);
 }
 
 .baba button.is-main {
@@ -296,6 +377,42 @@
   }
 }
 
+@media (min-width: 1280px) {
+  .baba {
+    grid-template-columns: 420px minmax(0, 1fr);
+    grid-template-rows: auto auto 1fr;
+    column-gap: 24px;
+  }
+
+  .baba-stage {
+    grid-column: 2;
+    grid-row: 1 / 4;
+    height: auto;
+    min-height: 600px;
+  }
+
+  .baba-jobs {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+  }
+
+  .baba .baba-jobs button {
+    padding: 0 8px;
+  }
+
+  /* Tall enough for the longest message, so the panel never jumps. */
+  .baba-console {
+    align-self: start;
+    align-content: space-between;
+    min-height: 196px;
+    margin-top: 16px;
+  }
+
+  .baba-progress {
+    flex-basis: 100%;
+  }
+}
+
 @media (max-width: 639px) {
   .phones {
     --w: 180px;
@@ -340,13 +457,18 @@
 
   .baba-console {
     min-height: 196px;
-    align-content: flex-start;
+    align-content: space-between;
     padding: 18px;
+  }
+
+  .baba-progress {
+    flex-basis: 100%;
   }
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .phone {
+  .phone,
+  .more-fold {
     transition: none;
   }
 

@@ -5,6 +5,7 @@ import { Check } from "lucide-react";
 import { leads, nodes, type LeadType } from "./automation";
 import Button3D from "./Button3D";
 import RevealOnScroll from "./RevealOnScroll";
+import SectionTitle from "./SectionTitle";
 import PipelineScene, { type Run } from "./three/PipelineScene";
 
 const order: LeadType[] = ["warm", "hot", "cold"];
@@ -43,7 +44,7 @@ export default function Pipeline() {
     if (!el) return;
     const observer = new IntersectionObserver(
       (entries) => setVisible(entries[entries.length - 1].isIntersecting),
-      { rootMargin: "-25% 0px" }
+      { rootMargin: "-25% 0px" },
     );
     observer.observe(el);
     return () => observer.disconnect();
@@ -57,7 +58,9 @@ export default function Pipeline() {
     if (!visible || (run.id > 0 && !finished)) return;
     if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
     const next =
-      run.id === 0 ? order[0] : order[(order.indexOf(run.type) + 1) % order.length];
+      run.id === 0
+        ? order[0]
+        : order[(order.indexOf(run.type) + 1) % order.length];
     const timer = setTimeout(() => start(next), run.id === 0 ? 600 : PAUSE_MS);
     return () => clearTimeout(timer);
   }, [visible, finished, run, start]);
@@ -68,16 +71,16 @@ export default function Pipeline() {
       id="automation"
       className="relative overflow-hidden bg-void pb-24 pt-28"
     >
-      <RevealOnScroll className="relative z-10 mx-auto max-w-4xl px-6 text-center">
-        <h2 className="font-display text-4xl font-bold leading-tight text-white sm:text-5xl">
-          Watch an <span className="text-gradient">automation</span> run
-        </h2>
-        <p className="mx-auto mt-5 max-w-2xl font-body leading-relaxed text-gray-400">
-          An example of the kind of workflow I build. It reads every new lead,
-          decides what it is worth, checks its own replies and keeps the records
-          up to date. Send one through and follow it.
-        </p>
-      </RevealOnScroll>
+      <div className="relative z-10 mx-auto max-w-4xl px-6 text-center">
+        <SectionTitle effect="scan">Watch an *automation* run</SectionTitle>
+        <RevealOnScroll>
+          <p className="mx-auto mt-5 max-w-2xl font-body leading-relaxed text-gray-400">
+            An example of the kind of workflow I build. It reads every new lead,
+            decides what it is worth, checks its own replies and keeps the
+            records up to date. Send one through and follow it.
+          </p>
+        </RevealOnScroll>
+      </div>
 
       <div className="relative h-[820px] md:h-[600px]">
         <PipelineScene run={run} onStep={onStep} />
@@ -94,7 +97,10 @@ export default function Pipeline() {
 
         <div className="mt-12 rounded-xl border border-white/10 bg-panel/80 p-6">
           <p className="font-body text-white">
-            <span className="font-bold" style={{ color: LEAD_COLORS[run.type] }}>
+            <span
+              className="font-bold"
+              style={{ color: LEAD_COLORS[run.type] }}
+            >
               {name}:
             </span>{" "}
             “{message}”
@@ -120,8 +126,12 @@ export default function Pipeline() {
                     {done && <Check size={13} strokeWidth={3} />}
                   </span>
                   <span className="leading-tight text-gray-300">
-                    <span className="font-bold text-white">{nodes[node].label}</span>
-                    {done && <span className="block text-gray-400">{result}</span>}
+                    <span className="font-bold text-white">
+                      {nodes[node].label}
+                    </span>
+                    {done && (
+                      <span className="block text-gray-400">{result}</span>
+                    )}
                   </span>
                 </li>
               );

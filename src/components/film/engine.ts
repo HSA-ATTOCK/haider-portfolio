@@ -33,6 +33,7 @@ export function startFilm(root: HTMLElement) {
   const hi = $("hi");
   const letters = all(".f-hi > b");
   const caret = $("caret");
+  const links = $("links");
   const select = root.querySelector<HTMLElement>(".f-hi .f-select")!;
   const dot = $("dot");
   const rim = $("rim");
@@ -145,6 +146,7 @@ export function startFilm(root: HTMLElement) {
     caret.style.opacity = typed < 1.7 && t < 0.2 ? "1" : "0";
     caret.style.left = `${before ? before.offsetLeft + before.offsetWidth + 3 : 0}px`;
     select.style.opacity = String(Math.min(seg(typed, 2, 2.2), 1 - seg(t, 0.5, 0.9)));
+    links.classList.toggle("is-in", typed > 2.5 && t < 0.6);
     show($("hint"), Math.min(seg(typed, 2.2, 2.8), 1 - seg(t, 0.15, 0.6)));
   };
 

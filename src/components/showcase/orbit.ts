@@ -14,7 +14,8 @@ const sphere = Array.from({ length: DOTS }, (_, i) => {
 
 /**
  * Turns the agents around a glowing core on two tilted rings, and draws beams
- * to the ones at work. Returns a function that stops it.
+ * to the ones at work. The agents fly in from outside as the stage scrolls
+ * into view. Returns a function that stops it.
  */
 export function startOrbit(
   stage: HTMLElement,
@@ -30,6 +31,7 @@ export function startOrbit(
   let h = 0;
   let colors = { c1: "", c2: "", c3: "" };
   let spin = 0.4;
+  let gathered = still ? 1 : 0;
   let tilt = 0;
   let wantTilt = 0;
   let last = performance.now();
@@ -61,12 +63,17 @@ export function startOrbit(
     last = now;
     if (!still) spin += dt * 0.09;
     tilt += (wantTilt - tilt) * 0.05;
+    if (!still) {
+      const top = stage.getBoundingClientRect().top / window.innerHeight;
+      const goal = Math.max(0, Math.min(1, (0.8 - top) / 0.55));
+      gathered += (goal - gathered) * (1 - Math.exp(-dt * 6));
+    }
     const time = still ? 0 : now / 1000;
 
     const small = w < 640;
     const cx = w / 2;
     const cy = h / 2;
-    const core = small ? 44 : 70;
+    const core = small ? 44 : w < 800 ? 58 : 70;
     const outer = {
       x: small ? w / 2 - 26 : Math.min(w / 2 - 70, 520),
       y: (small ? h / 2 - 34 : h / 2 - 66) * (1 - tilt * 0.1),
@@ -97,15 +104,19 @@ export function startOrbit(
       const ring = rings[i % 2];
       const angle =
         (Math.floor(i / 2) / perRing) * Math.PI * 2 + spin * ring.way + (i % 2) * 0.4;
-      const x = cx + Math.cos(angle) * ring.x;
-      const y = cy + Math.sin(angle) * ring.y;
+      // Each agent spirals in a little after the one before it.
+      const k = Math.max(0, Math.min(1, gathered * 1.6 - (i / items.length) * 0.6));
+      const away = (1 - k) ** 2;
+      const from = angle - away * 2.2;
+      const x = cx + Math.cos(from) * (ring.x + away * w * 0.8);
+      const y = cy + Math.sin(from) * (ring.y + away * h * 0.8);
       const near = (Math.sin(angle) + 1) / 2;
       const state = states.current[i];
       const scale = state === 1 ? 1.16 : 0.74 + near * 0.3;
       item.style.transform = `translate(${x}px, ${y}px) scale(${scale})`;
-      item.style.opacity = String(state ? 1 : 0.5 + near * 0.5);
+      item.style.opacity = String((state ? 1 : 0.5 + near * 0.5) * k);
       item.style.zIndex = String(state ? 30 : Math.round(near * 20));
-      if (!state) return;
+      if (!state || k < 1) return;
 
       // Beam from the core, with sparks running along it while at work.
       const dx = x - cx;

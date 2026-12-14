@@ -1,18 +1,11 @@
 "use client";
 
 import { useRef, useState, type FormEvent, type ChangeEvent } from "react";
-import {
-  Mail,
-  Linkedin,
-  Github,
-  Briefcase,
-  FileText,
-  Send,
-  CheckCircle2,
-  AlertCircle,
-} from "lucide-react";
+import { Mail, Send, CheckCircle2, AlertCircle } from "lucide-react";
 import Button3D from "./Button3D";
+import { profiles } from "./profiles";
 import RevealOnScroll from "./RevealOnScroll";
+import SectionTitle from "./SectionTitle";
 import MessageLaunch from "./three/MessageLaunch";
 import WaveGrid from "./three/WaveGrid";
 
@@ -22,22 +15,7 @@ const contactLinks = [
     label: "me@haidersajjad.com",
     href: "mailto:me@haidersajjad.com",
   },
-  {
-    icon: Linkedin,
-    label: "LinkedIn",
-    href: "https://www.linkedin.com/in/haidersajjadazmat/",
-  },
-  {
-    icon: Briefcase,
-    label: "Upwork",
-    href: "https://www.upwork.com/freelancers/~011382bef96a02b3f6",
-  },
-  { icon: Github, label: "GitHub", href: "https://github.com/HSA-ATTOCK" },
-  {
-    icon: FileText,
-    label: "Resume",
-    href: "https://drive.google.com/file/d/1R4En0yEt5az3472uJsF63AIcoWdQKLGP/view?usp=drivesdk",
-  },
+  ...profiles,
 ];
 
 const EMAIL_REGEX = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
@@ -139,18 +117,23 @@ export default function Contact() {
       <div className="absolute inset-0 bg-grid-pattern bg-grid opacity-20 [mask-image:radial-gradient(ellipse_at_center,black_0%,transparent_70%)]" />
 
       <div className="relative mx-auto max-w-6xl px-6 lg:px-10">
-        <RevealOnScroll className="mb-16 text-center">
+        <div className="mb-16 text-center">
           <span className="font-body text-xs uppercase tracking-[0.4em] text-cyan-neon">
             Get In Touch
           </span>
-          <h2 className="mt-3 font-display text-4xl font-bold text-white sm:text-5xl">
-            Contact <span className="text-gradient">Me!</span>
-          </h2>
-          <p className="mx-auto mt-4 max-w-xl font-body text-gray-400">
-            Have a project in mind or need to automate a workflow? Let&apos;s
-            build something exceptional together.
-          </p>
-        </RevealOnScroll>
+          <SectionTitle
+            className="mt-3 text-4xl font-bold leading-tight sm:text-5xl"
+            effect="stamp"
+          >
+            Contact *Me!*
+          </SectionTitle>
+          <RevealOnScroll>
+            <p className="mx-auto mt-4 max-w-xl font-body text-gray-400">
+              Have a project in mind or need to automate a workflow? Let&apos;s
+              build something exceptional together.
+            </p>
+          </RevealOnScroll>
+        </div>
 
         <div className="grid gap-10 lg:grid-cols-5">
           <RevealOnScroll y={40} className="lg:col-span-2">

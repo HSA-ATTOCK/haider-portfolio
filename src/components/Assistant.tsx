@@ -2,6 +2,7 @@
 
 import Button3D from "./Button3D";
 import RevealOnScroll from "./RevealOnScroll";
+import SectionTitle from "./SectionTitle";
 import LiquidOrb from "./three/LiquidOrb";
 
 /** Fired to open the chat widget from anywhere on the page. */
@@ -15,21 +16,21 @@ export default function Assistant() {
     >
       <LiquidOrb />
       <div className="pointer-events-none relative mx-auto w-full max-w-7xl px-6 lg:px-10">
-        <RevealOnScroll className="max-w-md text-center md:text-left">
-          <h2 className="font-display text-4xl font-bold leading-tight text-white sm:text-5xl">
-            Ask my <span className="text-gradient">AI assistant</span>
-          </h2>
-          <p className="mb-9 mt-5 font-body leading-relaxed text-gray-300">
-            Have a question about my work or an idea for your own project? Start
-            a chat and ask it here.
-          </p>
-          <Button3D
-            className="pointer-events-auto"
-            onClick={() => window.dispatchEvent(new Event(OPEN_CHAT_EVENT))}
-          >
-            Start a chat
-          </Button3D>
-        </RevealOnScroll>
+        <div className="max-w-md text-center md:text-left">
+          <SectionTitle effect="type">Ask my *AI assistant*</SectionTitle>
+          <RevealOnScroll>
+            <p className="mb-9 mt-5 font-body leading-relaxed text-gray-300">
+              Have a question about my work or an idea for your own project?
+              Start a chat and ask it here.
+            </p>
+            <Button3D
+              className="pointer-events-auto"
+              onClick={() => window.dispatchEvent(new Event(OPEN_CHAT_EVENT))}
+            >
+              Start a chat
+            </Button3D>
+          </RevealOnScroll>
+        </div>
       </div>
     </section>
   );

@@ -1,6 +1,7 @@
 import Intro from "@/components/Intro";
 import Navbar from "@/components/Navbar";
 import Film from "@/components/film/Film";
+import HangingPass from "@/components/pass/HangingPass";
 import About from "@/components/About";
 import Services from "@/components/Services";
 import Pipeline from "@/components/Pipeline";
@@ -19,6 +20,7 @@ export default function Home() {
       <Intro />
       <Navbar />
       <Film />
+      <HangingPass />
       <About />
       <Services />
       <Pipeline />

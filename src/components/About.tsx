@@ -3,6 +3,7 @@
 import { Bot, Code2, Workflow, Sparkles } from "lucide-react";
 import Laptop3D from "./Laptop3D";
 import RevealOnScroll from "./RevealOnScroll";
+import SectionTitle from "./SectionTitle";
 
 const tags = [
   { icon: Bot, label: "AI Engineering" },
@@ -15,14 +16,17 @@ export default function About() {
   return (
     <section id="about" className="relative bg-void py-28">
       <div className="mx-auto max-w-7xl px-6 lg:px-10">
-        <RevealOnScroll className="mb-16 text-center">
+        <div className="mb-16 text-center">
           <span className="font-body text-xs uppercase tracking-[0.4em] text-cyan-neon">
             Get To Know Me
           </span>
-          <h2 className="mt-3 font-display text-4xl font-bold text-white sm:text-5xl">
-            About <span className="text-gradient">Me</span>
-          </h2>
-        </RevealOnScroll>
+          <SectionTitle
+            className="mt-3 text-4xl font-bold leading-tight sm:text-5xl"
+            effect="flip"
+          >
+            About *Me*
+          </SectionTitle>
+        </div>
 
         <div className="grid min-w-0 items-center gap-16 lg:grid-cols-2">
           <div className="min-w-0">
