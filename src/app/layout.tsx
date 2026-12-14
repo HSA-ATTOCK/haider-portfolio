@@ -38,6 +38,15 @@ export default function RootLayout({
       className={`${orbitron.variable} ${spaceGrotesk.variable}`}
       suppressHydrationWarning
     >
+      <head>
+        {/* Home film fonts. next/font has no optical sizes for Inter yet. */}
+        <link rel="preconnect" href="https://fonts.googleapis.com" />
+        <link rel="preconnect" href="https://fonts.gstatic.com" crossOrigin="anonymous" />
+        <link
+          rel="stylesheet"
+          href="https://fonts.googleapis.com/css2?family=Inter:opsz,wght@14..32,400..900&family=Instrument+Serif:ital@1&display=swap"
+        />
+      </head>
       <body>
         {/* Puts back the visitor's colours before anything is drawn. */}
         <script

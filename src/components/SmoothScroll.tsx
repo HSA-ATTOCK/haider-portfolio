@@ -4,7 +4,7 @@ import { useEffect, useRef } from "react";
 import Lenis from "lenis";
 import gsap from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
-import { setJump } from "./scrollControl";
+import { setGlide, setJump } from "./scrollControl";
 
 export default function SmoothScroll({ children }: { children: React.ReactNode }) {
   const lenisRef = useRef<Lenis | null>(null);
@@ -21,6 +21,12 @@ export default function SmoothScroll({ children }: { children: React.ReactNode }
     setJump((el) =>
       lenis.scrollTo(el, { offset: -60, immediate: true, force: true })
     );
+
+    setGlide({
+      to: (y, duration, onComplete) =>
+        lenis.scrollTo(y, { duration, easing: (k) => k, onComplete }),
+      stop: () => lenis.scrollTo(window.scrollY, { immediate: true }),
+    });
 
     lenis.on("scroll", ScrollTrigger.update);
 

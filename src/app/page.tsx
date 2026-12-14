@@ -1,11 +1,10 @@
 import Intro from "@/components/Intro";
 import Navbar from "@/components/Navbar";
-import Hero from "@/components/Hero";
+import Film from "@/components/film/Film";
 import About from "@/components/About";
 import Services from "@/components/Services";
 import Pipeline from "@/components/Pipeline";
 import Skills from "@/components/Skills";
-import ScrollTunnel from "@/components/three/ScrollTunnel";
 import Projects from "@/components/Projects";
 import Assistant from "@/components/Assistant";
 import Contact from "@/components/Contact";
@@ -19,12 +18,11 @@ export default function Home() {
     <main className="relative">
       <Intro />
       <Navbar />
-      <Hero />
+      <Film />
       <About />
       <Services />
       <Pipeline />
       <Skills />
-      <ScrollTunnel />
       <Projects />
       <Assistant />
       <Contact />

@@ -6,6 +6,7 @@ import {
   Linkedin,
   Github,
   Briefcase,
+  FileText,
   Send,
   CheckCircle2,
   AlertCircle,
@@ -32,6 +33,11 @@ const contactLinks = [
     href: "https://www.upwork.com/freelancers/~011382bef96a02b3f6",
   },
   { icon: Github, label: "GitHub", href: "https://github.com/HSA-ATTOCK" },
+  {
+    icon: FileText,
+    label: "Resume",
+    href: "https://drive.google.com/file/d/1R4En0yEt5az3472uJsF63AIcoWdQKLGP/view?usp=drivesdk",
+  },
 ];
 
 const EMAIL_REGEX = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
