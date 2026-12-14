@@ -1,0 +1,523 @@
+/* The chat: a panel that pours out of a drop of liquid */
+.liquid {
+  --edge: 20px;
+  --drop: 64px;
+  --w: min(390px, 100vw - 40px);
+  --h: min(560px, 100dvh - 200px);
+  --up: 102px;
+  --spring: cubic-bezier(0.3, 1.35, 0.5, 1);
+  --smooth: cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+
+.liquid-button {
+  position: fixed;
+  right: var(--edge);
+  bottom: var(--edge);
+  z-index: 51;
+  width: var(--drop);
+  height: var(--drop);
+  border-radius: 50%;
+  transition: transform 0.3s var(--smooth);
+}
+
+.liquid-button:hover {
+  transform: scale(1.1);
+}
+
+.liquid-button canvas {
+  position: absolute;
+  inset: -8px;
+  width: calc(100% + 16px);
+  height: calc(100% + 16px);
+}
+
+.liquid-button.has-news canvas {
+  animation: liquid-hop 1.6s ease-in-out infinite;
+}
+
+.liquid-button.has-news::after {
+  content: "";
+  position: absolute;
+  top: 2px;
+  right: 2px;
+  width: 15px;
+  height: 15px;
+  border: 3px solid rgb(var(--void));
+  border-radius: 50%;
+  background: #ffffff;
+}
+
+@keyframes liquid-hop {
+  20% { transform: translateY(-9px); }
+  40% { transform: none; }
+}
+
+.liquid :is(button, a, input):focus-visible {
+  outline: 2px solid #ffffff;
+  outline-offset: 2px;
+}
+
+/* ---------- The liquid ---------- */
+.liquid-pour {
+  position: fixed;
+  right: 0;
+  bottom: 0;
+  z-index: 48;
+  width: min(450px, 100vw);
+  height: calc(var(--up) + var(--h) + 70px);
+  filter: url(#liquid-goo) drop-shadow(0 0 1px rgb(var(--c1)))
+    drop-shadow(0 0 16px rgb(var(--c2) / 0.45));
+  pointer-events: none;
+  visibility: hidden;
+  transition: visibility 0s 0.7s;
+}
+
+.is-open .liquid-pour {
+  visibility: visible;
+  transition-delay: 0s;
+}
+
+.liquid-pour i {
+  position: absolute;
+  right: 26px;
+  bottom: 26px;
+  width: 52px;
+  height: 52px;
+  border-radius: 26px;
+  background: rgb(var(--panel));
+}
+
+.liquid-pour i:first-child {
+  transition: all 0.65s var(--spring);
+}
+
+.is-open .liquid-pour i:first-child {
+  right: var(--edge);
+  bottom: var(--up);
+  width: var(--w);
+  height: var(--h);
+  border-radius: 34px;
+}
+
+/* The neck between the drop and the panel */
+.liquid-pour i:last-child {
+  right: 37px;
+  bottom: 37px;
+  width: 30px;
+  height: 30px;
+  transition: bottom 0.5s var(--smooth);
+}
+
+/* It settles after a while: a moving filter this big would never rest */
+.is-open .liquid-pour i:last-child {
+  bottom: 80px;
+  animation: liquid-neck 3s 0.5s ease-in-out 2;
+}
+
+@keyframes liquid-neck {
+  50% { bottom: 60px; }
+}
+
+/* ---------- The panel ---------- */
+.liquid-panel {
+  position: fixed;
+  right: var(--edge);
+  bottom: var(--up);
+  z-index: 50;
+  display: flex;
+  flex-direction: column;
+  width: var(--w);
+  height: var(--h);
+  overflow: hidden;
+  border-radius: 34px;
+  color: #eaf1fb;
+  font-family: var(--font-space), sans-serif;
+  font-size: 16px;
+  line-height: 1.5;
+  opacity: 0;
+  visibility: hidden;
+  transform: translateY(16px);
+  transition: opacity 0.18s, transform 0.4s var(--smooth), visibility 0s 0.2s;
+}
+
+.is-open .liquid-panel {
+  opacity: 1;
+  visibility: visible;
+  transform: none;
+  transition-delay: 0.26s, 0.26s, 0s;
+}
+
+.liquid-head {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 12px 12px 6px 14px;
+}
+
+.liquid-head canvas {
+  flex: none;
+  width: 58px;
+  height: 58px;
+}
+
+.liquid-head div {
+  flex: 1;
+  min-width: 0;
+}
+
+.liquid-head strong {
+  display: block;
+  font-family: var(--font-orbitron), sans-serif;
+  font-size: 15px;
+  color: #ffffff;
+}
+
+.liquid-head span {
+  font-size: 14px;
+  color: #c3d0e3;
+}
+
+.liquid-close {
+  display: grid;
+  width: 44px;
+  height: 44px;
+  place-items: center;
+  border-radius: 50%;
+  color: #c3d0e3;
+}
+
+.liquid-close:hover {
+  background: rgb(255 255 255 / 0.12);
+  color: #ffffff;
+}
+
+/* ---------- Messages ---------- */
+.liquid-log {
+  position: relative;
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  gap: 12px;
+  min-height: 0;
+  padding: 12px 16px;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  scrollbar-width: thin;
+  scrollbar-color: rgb(255 255 255 / 0.25) transparent;
+}
+
+.liquid-log > :first-child {
+  margin-top: auto;
+}
+
+.liquid-log > * {
+  flex: none;
+}
+
+.liquid-msg {
+  max-width: 86%;
+  padding: 10px 15px;
+  border-radius: 20px;
+  overflow-wrap: anywhere;
+}
+
+.liquid-msg.is-bot {
+  align-self: flex-start;
+  background: rgb(255 255 255 / 0.09);
+}
+
+.liquid-msg.is-user {
+  align-self: flex-end;
+  background: linear-gradient(120deg, rgb(var(--c1)), color-mix(in srgb, rgb(var(--c1)), rgb(var(--c2)) 45%));
+  color: rgb(var(--void));
+  font-weight: 500;
+  white-space: pre-wrap;
+}
+
+.liquid-msg.is-new {
+  animation: liquid-drip 0.55s var(--spring) both;
+  transform-origin: 0 0;
+}
+
+.liquid-msg.is-user.is-new {
+  animation-name: liquid-drop;
+  transform-origin: 100% 100%;
+}
+
+@keyframes liquid-drop {
+  from { transform: translateY(60px) scale(0.15, 0.3); border-radius: 50px; }
+}
+
+@keyframes liquid-drip {
+  from { transform: translateY(-30px) scale(0.2); border-radius: 50px; }
+}
+
+.liquid-word {
+  animation: liquid-word 0.35s ease-out both;
+}
+
+@keyframes liquid-word {
+  from { opacity: 0; filter: blur(4px); }
+}
+
+.liquid-msg ul {
+  margin: 4px 0 4px 18px;
+  list-style: disc;
+}
+
+.liquid-msg :is(p, li) + :is(p, li),
+.liquid-msg ul + p {
+  margin-top: 6px;
+}
+
+.liquid-msg a {
+  color: rgb(var(--c1));
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+/* Three drops that keep melting into one */
+.liquid-think {
+  position: relative;
+  width: 92px;
+  height: 44px;
+  filter: url(#liquid-goo-small);
+}
+
+.liquid-think i {
+  position: absolute;
+  top: 13px;
+  left: 37px;
+  width: 18px;
+  height: 18px;
+  border-radius: 50%;
+  background: rgb(var(--c1));
+  animation: liquid-melt 1.5s ease-in-out infinite;
+}
+
+.liquid-think i:nth-child(2) {
+  animation-name: liquid-melt-right;
+}
+
+.liquid-think i:nth-child(3) {
+  animation: none;
+}
+
+@keyframes liquid-melt {
+  50% { transform: translateX(-28px); }
+}
+
+@keyframes liquid-melt-right {
+  50% { transform: translateX(28px); }
+}
+
+.liquid-problem {
+  padding: 10px 15px;
+  border: 1px solid #ff8d9d;
+  border-radius: 20px;
+}
+
+.liquid-problem button {
+  min-height: 44px;
+  font-weight: 700;
+  color: #ffffff;
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}
+
+/* ---------- Asking ---------- */
+.liquid-chips {
+  display: flex;
+  gap: 8px;
+  padding: 4px 16px 10px;
+  overflow-x: auto;
+  scrollbar-width: none;
+  mask-image: linear-gradient(90deg, transparent, #000 16px calc(100% - 34px), transparent);
+}
+
+.liquid-chips button {
+  flex: none;
+  min-height: 44px;
+  padding: 0 15px;
+  border-radius: 22px;
+  background: rgb(255 255 255 / 0.08);
+  box-shadow: inset 0 0 0 1px rgb(255 255 255 / 0.2);
+  font-size: 15px;
+  transition: background 0.2s;
+}
+
+.liquid-chips button:hover {
+  background: rgb(255 255 255 / 0.18);
+}
+
+.liquid-chips button:focus-visible {
+  outline-offset: -2px;
+}
+
+.liquid-ask {
+  display: flex;
+  gap: 8px;
+  margin: 0 14px 14px;
+  padding: 5px;
+  border-radius: 27px;
+  background: rgb(255 255 255 / 0.08);
+  box-shadow: inset 0 0 0 1px rgb(255 255 255 / 0.2);
+}
+
+.liquid-ask:focus-within {
+  box-shadow: inset 0 0 0 2px rgb(var(--c1));
+}
+
+.liquid-panel .liquid-ask input {
+  flex: 1;
+  min-width: 0;
+  height: 44px;
+  padding: 0 14px;
+  background: none;
+  outline: 0;
+}
+
+.liquid-panel input::placeholder {
+  color: #aebcd1;
+  opacity: 1;
+}
+
+.liquid-ask button {
+  display: grid;
+  width: 44px;
+  height: 44px;
+  place-items: center;
+  border-radius: 50%;
+  background: rgb(var(--c1));
+  color: rgb(var(--void));
+  transition: transform 0.2s, opacity 0.2s;
+}
+
+.liquid-ask button:hover:enabled {
+  transform: scale(1.08);
+}
+
+.liquid-ask button:disabled {
+  opacity: 0.45;
+}
+
+/* ---------- Before the first chat ---------- */
+.liquid-hello {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  gap: 12px;
+  min-height: 0;
+  padding: 4px 22px 22px;
+  overflow-y: auto;
+}
+
+.liquid-hello > :first-child {
+  margin-top: auto;
+}
+
+.liquid-hello > :last-child {
+  margin-bottom: auto;
+}
+
+.liquid-hello h3 {
+  font-family: var(--font-orbitron), sans-serif;
+  font-size: 20px;
+  font-weight: 700;
+  color: #ffffff;
+}
+
+.liquid-hello label {
+  display: block;
+  font-size: 15px;
+}
+
+.liquid-hello input {
+  width: 100%;
+  height: 48px;
+  margin-top: 4px;
+  padding: 0 18px;
+  border-radius: 24px;
+  background: rgb(255 255 255 / 0.08);
+  box-shadow: inset 0 0 0 1px rgb(255 255 255 / 0.2);
+  font-size: 16px;
+}
+
+.liquid-hello input[aria-invalid="true"] {
+  box-shadow: inset 0 0 0 2px #ff8d9d;
+}
+
+.liquid-hello small {
+  display: block;
+  margin: 4px 18px 0;
+  font-size: 14px;
+  color: #ffb3be;
+}
+
+.liquid-start {
+  min-height: 50px;
+  flex: none;
+  border-radius: 25px;
+  background: rgb(var(--c1));
+  color: rgb(var(--void));
+  font-weight: 700;
+  transition: transform 0.3s var(--smooth);
+}
+
+.liquid-start:hover {
+  transform: scale(1.02);
+}
+
+@media (max-width: 480px) {
+  .liquid {
+    --edge: 14px;
+    --w: calc(100vw - 20px);
+    --h: min(620px, 100dvh - 184px);
+    --up: 94px;
+  }
+
+  .is-open .liquid-pour i:first-child,
+  .liquid-panel {
+    right: 10px;
+  }
+
+  .liquid-pour i:last-child {
+    right: 31px;
+  }
+
+  .is-open .liquid-pour i:last-child {
+    bottom: 73px;
+  }
+}
+
+/* Short screens, such as a phone on its side: the panel takes the drop's place */
+@media (max-height: 600px) {
+  .liquid {
+    --h: calc(100dvh - 104px);
+    --up: 14px;
+  }
+
+  .is-open .liquid-button,
+  .is-open .liquid-pour i:last-child {
+    visibility: hidden;
+  }
+
+  .liquid-head canvas {
+    width: 44px;
+    height: 44px;
+  }
+}
+
+@media (max-height: 480px) {
+  .liquid-chips {
+    display: none;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .liquid *,
+  .liquid *::after {
+    animation: none !important;
+    transition: none !important;
+  }
+}

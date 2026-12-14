@@ -9,7 +9,7 @@ A futuristic, animated Next.js portfolio (dark neon cyberpunk theme) built with:
 - **lucide-react** for icons
 - **Three.js** scenes: hero particle core, morphing particles, automation workflow, scroll tunnel, liquid orb and contact wave grid (loaded only when near the screen, paused off screen)
 - CSS 3D effects: skills globe, hologram service cards, a revolving project ring, raised buttons and a laptop that opens with the scroll
-- **Logo opening animation** on every page load (skipped for visitors who prefer reduced motion) and a light trail behind the mouse
+- **Logo opening animation** on every page load (skipped for visitors who prefer reduced motion) and a liquid mouse pointer
 - A floating **AI assistant chat widget** powered by Google Gemini, with one emailed copy when a chat ends
 - A **working contact form** that sends real emails via Nodemailer (Zoho SMTP)
 
@@ -72,7 +72,7 @@ src/
     Assistant.tsx        # liquid orb section that opens the chat
     Contact.tsx
     Button3D.tsx         # raised 3D button or link
-    CursorTrail.tsx      # light trail behind the mouse
+    pointer/             # liquid mouse pointer
     Footer.tsx
     ChatWidget.tsx       # floating AI assistant UI
     DecodeText.tsx       # unscrambling text effect

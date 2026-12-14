@@ -1,65 +1,26 @@
 "use client";
 
-import {
-  useState,
-  useEffect,
-  useRef,
-  type FormEvent,
-  type ReactNode,
-  type KeyboardEvent,
-} from "react";
-import { MessageSquare, X, Send, Bot, Sparkles, ArrowRight } from "lucide-react";
+import { useState, useEffect, useRef, type FormEvent } from "react";
+import { ArrowUp, X } from "lucide-react";
 
 import { OPEN_CHAT_EVENT } from "./Assistant";
+import Buddy from "./chat/Buddy";
+import ChatText, { ARRIVAL } from "./chat/ChatText";
 import { addMessage, loadChat, onOtherTab, type Message } from "./chat/store";
 import { useChatCopy } from "./chat/useChatCopy";
 import MiniRocket from "./horizon/MiniRocket";
 import { EMAIL } from "./profiles";
+import "./chat/liquid.css";
 
 const EMAIL_REGEX = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
-// Convert **bold** within a string to <strong> elements
-function parseBold(str: string, key: string): ReactNode[] {
-  const parts = str.split(/\*\*(.*?)\*\*/g);
-  return parts.map((part, i) => (i % 2 === 1 ? <strong key={`${key}-b${i}`}>{part}</strong> : part));
-}
-
-// Render basic markdown: **bold**, * bullets, blank-line paragraphs
-function renderMarkdown(text: string): ReactNode[] {
-  const lines = text.split("\n");
-  const output: ReactNode[] = [];
-  let listItems: ReactNode[] = [];
-
-  const flushList = (idx: string | number) => {
-    if (listItems.length) {
-      output.push(
-        <ul key={`ul${idx}`} className="ml-4 list-disc space-y-1">
-          {listItems}
-        </ul>
-      );
-      listItems = [];
-    }
-  };
-
-  lines.forEach((raw, i) => {
-    const line = raw.trim();
-    if (line.startsWith("* ") || line.startsWith("- ")) {
-      listItems.push(<li key={`li${i}`}>{parseBold(line.slice(2), `li${i}`)}</li>);
-    } else {
-      flushList(i);
-      if (line !== "") {
-        output.push(
-          <p key={`p${i}`} className="mb-1">
-            {parseBold(line, `p${i}`)}
-          </p>
-        );
-      }
-    }
-  });
-
-  flushList("end");
-  return output;
-}
+/** Ready-made questions. Each one goes away once it has been asked. */
+const QUESTIONS = [
+  "What does Haider do?",
+  "Show me his best projects",
+  "Is he available for work?",
+  "How can I contact him?",
+];
 
 const welcome = (name: string): Message => ({
   id: "welcome",
@@ -89,11 +50,16 @@ export default function ChatWidget() {
   const [isLoading, setIsLoading] = useState(false);
   const [problem, setProblem] = useState("");
   const [hasUnread, setHasUnread] = useState(false);
+  // Messages from this visit are animated, the ones from before a reload aren't
+  const [fresh, setFresh] = useState<string[]>([]);
+  const [isTalking, setIsTalking] = useState(false);
 
   const isOpenRef = useRef(false);
   isOpenRef.current = isOpen;
-  const messagesEndRef = useRef<HTMLDivElement>(null);
+  const logRef = useRef<HTMLDivElement>(null);
+  const nameRef = useRef<HTMLInputElement>(null);
   const chatInputRef = useRef<HTMLInputElement>(null);
+  const buttonRef = useRef<HTMLButtonElement>(null);
 
   useChatCopy(messages, isOpen, inputValue, isLoading);
 
@@ -113,18 +79,32 @@ export default function ChatWidget() {
     }
   }, []);
 
-  // Auto-scroll to latest message
+  // Show the newest message, from its first line when it is a long answer
   useEffect(() => {
-    messagesEndRef.current?.scrollIntoView({ behavior: "smooth" });
-  }, [messages, isLoading, problem, isOpen]);
+    const log = logRef.current;
+    if (!log || !isOpen) return;
+    const last = log.querySelector<HTMLElement>(".liquid-msg:last-of-type");
+    const bottom = log.scrollHeight - log.clientHeight;
+    const top = !isLoading && !problem && last ? Math.min(bottom, last.offsetTop - 12) : bottom;
+    const still = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    log.scrollTo({ top, behavior: still ? "auto" : "smooth" });
+  }, [messages, isLoading, problem, isOpen, step]);
 
-  // Focus input when chat opens
+  // Put the cursor in the first field when the chat opens
   useEffect(() => {
-    if (isOpen && step === "chat") {
-      setTimeout(() => chatInputRef.current?.focus(), 150);
-      setHasUnread(false);
-    }
+    if (!isOpen) return;
+    setHasUnread(false);
+    const timer = setTimeout(() => {
+      (step === "chat" ? chatInputRef : nameRef).current?.focus({ preventScroll: true });
+    }, 350);
+    return () => clearTimeout(timer);
   }, [isOpen, step]);
+
+  useEffect(() => {
+    if (!isTalking) return;
+    const timer = setTimeout(() => setIsTalking(false), ARRIVAL);
+    return () => clearTimeout(timer);
+  }, [isTalking]);
 
   // ---------- Intro form ----------
   const validateIntro = () => {
@@ -151,6 +131,13 @@ export default function ChatWidget() {
   };
 
   // ---------- Messaging ----------
+  const add = (type: Message["type"], text: string) => {
+    const chat = addMessage(type, text);
+    setFresh((ids) => [...ids, chat[chat.length - 1].id]);
+    setMessages(chat);
+    return chat;
+  };
+
   const ask = async (chat: Message[]) => {
     setIsLoading(true);
     setProblem("");
@@ -170,7 +157,8 @@ export default function ChatWidget() {
       }
       if (!res.ok) throw new Error(String(res.status));
       const { reply } = await res.json();
-      setMessages(addMessage("bot", reply));
+      add("bot", reply);
+      setIsTalking(true);
       if (!isOpenRef.current) setHasUnread(true);
     } catch {
       setProblem(`I couldn't answer just now. Try again, or email Haider at ${EMAIL}.`);
@@ -179,199 +167,181 @@ export default function ChatWidget() {
     }
   };
 
-  const sendMessage = () => {
-    const text = inputValue.trim();
-    if (!text || isLoading) return;
-    const chat = addMessage("user", text);
-    setMessages(chat);
+  const send = (text: string) => {
+    if (text && !isLoading) ask(add("user", text));
+  };
+
+  const handleSubmit = (e: FormEvent) => {
+    e.preventDefault();
+    if (isLoading) return;
+    send(inputValue.trim());
     setInputValue("");
-    ask(chat);
   };
 
-  const handleKeyDown = (e: KeyboardEvent<HTMLInputElement>) => {
-    if (e.key === "Enter" && !e.shiftKey) {
-      e.preventDefault();
-      sendMessage();
-    }
+  const close = () => {
+    setIsOpen(false);
+    buttonRef.current?.focus({ preventScroll: true });
   };
 
-  const toggleChat = () => {
-    setIsOpen((prev) => !prev);
-    if (!isOpen) setHasUnread(false);
-  };
+  const questions = QUESTIONS.filter((q) => !messages.some((m) => m.text === q));
+  const isBusy = isLoading || isTalking;
 
   return (
-    <>
+    <div
+      className={`liquid ${isOpen ? "is-open" : ""}`}
+      onKeyDown={(e) => e.key === "Escape" && isOpen && close()}
+    >
+      <svg width="0" height="0" aria-hidden className="absolute">
+        <filter id="liquid-goo">
+          <feGaussianBlur stdDeviation="11" />
+          <feColorMatrix values="1 0 0 0 0 0 1 0 0 0 0 0 1 0 0 0 0 0 22 -9" />
+        </filter>
+        <filter id="liquid-goo-small">
+          <feGaussianBlur stdDeviation="4" />
+          <feColorMatrix values="1 0 0 0 0 0 1 0 0 0 0 0 1 0 0 0 0 0 20 -8" />
+        </filter>
+      </svg>
       <MiniRocket hidden={isOpen} />
+      <div className="liquid-pour" aria-hidden>
+        <i />
+        <i />
+      </div>
+
       <button
-        onClick={toggleChat}
-        aria-label="Toggle chat"
-        className="fixed bottom-6 right-6 z-50 flex h-14 w-14 items-center justify-center rounded-full bg-gradient-to-br from-cyan-neon to-violet-neon text-void shadow-glow-cyan transition-transform hover:scale-110"
+        ref={buttonRef}
+        type="button"
+        onClick={() => setIsOpen(!isOpen)}
+        aria-label={hasUnread && !isOpen ? "Toggle chat, new answer" : "Toggle chat"}
+        aria-expanded={isOpen}
+        className={`liquid-button ${hasUnread && !isOpen ? "has-news" : ""}`}
       >
-        {isOpen ? <X size={22} /> : <MessageSquare size={22} />}
-        {hasUnread && !isOpen && (
-          <span className="absolute -right-1 -top-1 h-3 w-3 rounded-full bg-magenta-neon shadow-glow-magenta" />
-        )}
-        {!isOpen && (
-          <span className="absolute inset-0 -z-10 animate-ping rounded-full bg-cyan-neon/30" />
-        )}
+        <Buddy busy={isBusy} />
       </button>
 
-      {isOpen && (
-        <div
-          data-lenis-prevent
-          className="glass-panel fixed bottom-24 right-6 z-50 flex h-[30rem] w-[23rem] max-w-[90vw] flex-col overflow-hidden rounded-xl shadow-glow-violet"
-        >
-          <div className="flex items-center gap-3 border-b border-white/10 bg-white/[0.03] px-4 py-3">
-            <div className="flex h-9 w-9 items-center justify-center rounded-full bg-gradient-to-br from-cyan-neon to-magenta-neon font-display text-sm font-bold text-void">
-              H
-            </div>
-            <div>
-              <p className="font-display text-sm font-semibold text-white">Haider&apos;s Assistant</p>
-              <p className="flex items-center gap-1 font-body text-[11px] text-cyan-neon">
-                <Sparkles size={10} /> AI Powered · Online
-              </p>
-            </div>
+      <section className="liquid-panel" aria-label="Chat with Haider's assistant" data-lenis-prevent>
+        <div className="liquid-head">
+          <Buddy busy={isBusy} active={isOpen} />
+          <div>
+            <strong>Haider&apos;s assistant</strong>
+            <span>{isLoading ? "Thinking" : isTalking ? "Answering" : "Ask me anything about him"}</span>
           </div>
+          <button type="button" onClick={close} aria-label="Close chat" className="liquid-close">
+            <X size={20} />
+          </button>
+        </div>
 
-          {step === "intro" ? (
-            <form
-              onSubmit={handleIntroSubmit}
-              noValidate
-              className="flex flex-1 flex-col items-center justify-center gap-4 p-6 text-center"
-            >
-              <div className="flex h-14 w-14 items-center justify-center rounded-full border border-cyan-neon/30 bg-cyan-neon/5 text-cyan-neon">
-                <Bot size={26} />
-              </div>
-              <div>
-                <h3 className="font-display text-base font-semibold text-white">Before we chat</h3>
-                <p className="mt-1 font-body text-sm text-gray-400">
-                  Tell me who you are. We&apos;ll both get a copy of the chat by email
-                  when it ends.
-                </p>
-              </div>
-
-              <div className="flex w-full flex-col gap-1.5">
+        {step === "intro" ? (
+          <form onSubmit={handleIntroSubmit} noValidate className="liquid-hello">
+            <h3>Hi! Who am I talking to?</h3>
+            <p>We&apos;ll both get a copy of the chat by email when it ends.</p>
+            <div>
+              <label>
+                Your name
                 <input
+                  ref={nameRef}
                   type="text"
-                  placeholder="Your Name *"
+                  autoComplete="name"
                   value={nameInput}
-                  autoFocus
+                  aria-invalid={!!introErrors.name}
+                  aria-describedby="chat-name-error"
                   onChange={(e) => {
                     setNameInput(e.target.value);
                     setIntroErrors((p) => ({ ...p, name: undefined }));
                   }}
-                  className={`rounded-md border bg-white/[0.03] px-4 py-2.5 font-body text-sm text-white placeholder:text-gray-500 outline-none focus:border-cyan-neon/60 ${
-                    introErrors.name ? "border-red-400/60" : "border-white/10"
-                  }`}
                 />
-                {introErrors.name && (
-                  <span className="text-left font-body text-xs text-red-400">{introErrors.name}</span>
-                )}
-              </div>
-
-              <div className="flex w-full flex-col gap-1.5">
+              </label>
+              <small id="chat-name-error" role="alert">
+                {introErrors.name}
+              </small>
+            </div>
+            <div>
+              <label>
+                Your email
                 <input
                   type="email"
-                  placeholder="Your Email *"
+                  autoComplete="email"
                   value={emailInput}
+                  aria-invalid={!!introErrors.email}
+                  aria-describedby="chat-email-error"
                   onChange={(e) => {
                     setEmailInput(e.target.value);
                     setIntroErrors((p) => ({ ...p, email: undefined }));
                   }}
-                  className={`rounded-md border bg-white/[0.03] px-4 py-2.5 font-body text-sm text-white placeholder:text-gray-500 outline-none focus:border-cyan-neon/60 ${
-                    introErrors.email ? "border-red-400/60" : "border-white/10"
-                  }`}
                 />
-                {introErrors.email && (
-                  <span className="text-left font-body text-xs text-red-400">{introErrors.email}</span>
-                )}
-              </div>
-
-              <button type="submit" className="btn-neon w-full justify-center">
-                Start Chatting <ArrowRight size={15} />
-              </button>
-            </form>
-          ) : (
-            <>
-              <div className="flex-1 space-y-3 overflow-y-auto p-4">
-                {[welcome(userName), ...messages].map((msg) => (
+              </label>
+              <small id="chat-email-error" role="alert">
+                {introErrors.email}
+              </small>
+            </div>
+            <button type="submit" className="liquid-start">
+              Start chatting
+            </button>
+          </form>
+        ) : (
+          <>
+            <div ref={logRef} role="log" className="liquid-log">
+              {[welcome(userName), ...messages].map((msg) => {
+                const isNew = fresh.includes(msg.id);
+                return (
                   <div
                     key={msg.id}
-                    className={`flex items-end gap-2 ${msg.type === "user" ? "justify-end" : ""}`}
+                    className={`liquid-msg is-${msg.type} ${isNew ? "is-new" : ""}`}
                   >
-                    {msg.type === "bot" && (
-                      <div className="flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-gradient-to-br from-cyan-neon to-magenta-neon font-display text-[10px] font-bold text-void">
-                        H
-                      </div>
+                    {msg.type === "bot" ? (
+                      <ChatText text={msg.text} arriving={isNew} />
+                    ) : (
+                      msg.text
                     )}
-                    <div
-                      className={`max-w-[80%] rounded-lg px-3 py-2 font-body text-sm [overflow-wrap:anywhere] ${
-                        msg.type === "bot"
-                          ? "bg-white/[0.05] text-gray-200"
-                          : "bg-cyan-neon/10 text-cyan-neon"
-                      }`}
-                    >
-                      {msg.type === "bot" ? renderMarkdown(msg.text) : msg.text}
-                    </div>
                   </div>
+                );
+              })}
+              {isLoading && (
+                <section className="liquid-think" aria-hidden>
+                  <i />
+                  <i />
+                  <i />
+                </section>
+              )}
+              {problem && (
+                <section role="alert" className="liquid-problem">
+                  <p>{problem}</p>
+                  <button type="button" onClick={() => ask(messages)}>
+                    Try again
+                  </button>
+                </section>
+              )}
+            </div>
+            {questions.length > 0 && (
+              <div className="liquid-chips">
+                {questions.map((q) => (
+                  <button key={q} type="button" onClick={() => send(q)}>
+                    {q}
+                  </button>
                 ))}
-
-                {isLoading && (
-                  <div className="flex items-end gap-2">
-                    <div className="flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-gradient-to-br from-cyan-neon to-magenta-neon font-display text-[10px] font-bold text-void">
-                      H
-                    </div>
-                    <div className="flex items-center gap-1 rounded-lg bg-white/[0.05] px-3 py-2.5">
-                      <span className="h-1.5 w-1.5 animate-pulse-glow rounded-full bg-cyan-neon" />
-                      <span className="h-1.5 w-1.5 animate-pulse-glow rounded-full bg-cyan-neon [animation-delay:0.2s]" />
-                      <span className="h-1.5 w-1.5 animate-pulse-glow rounded-full bg-cyan-neon [animation-delay:0.4s]" />
-                    </div>
-                  </div>
-                )}
-                {problem && (
-                  <div
-                    role="alert"
-                    className="rounded-lg border border-red-400/40 px-3 py-2 font-body text-sm text-gray-200"
-                  >
-                    <p>{problem}</p>
-                    <button
-                      type="button"
-                      onClick={() => ask(messages)}
-                      className="mt-1 py-1 font-semibold text-cyan-neon underline underline-offset-4"
-                    >
-                      Try again
-                    </button>
-                  </div>
-                )}
-                <div ref={messagesEndRef} />
               </div>
-
-              <div className="flex items-center gap-2 border-t border-white/10 p-3">
-                <input
-                  ref={chatInputRef}
-                  type="text"
-                  placeholder="Type a message..."
-                  value={inputValue}
-                  onChange={(e) => setInputValue(e.target.value)}
-                  onKeyDown={handleKeyDown}
-                  maxLength={1000}
-                  aria-label="Your message"
-                  className="min-w-0 flex-1 rounded-md border border-white/10 bg-white/[0.03] px-3 py-2 font-body text-sm text-white placeholder:text-gray-500 outline-none focus:border-cyan-neon/60"
-                />
-                <button
-                  onClick={sendMessage}
-                  disabled={isLoading || !inputValue.trim()}
-                  aria-label="Send message"
-                  className="flex h-9 w-9 shrink-0 items-center justify-center rounded-md bg-cyan-neon text-void transition-transform hover:scale-105 disabled:opacity-40"
-                >
-                  <Send size={15} />
-                </button>
-              </div>
-            </>
-          )}
-        </div>
-      )}
-    </>
+            )}
+            <form onSubmit={handleSubmit} className="liquid-ask">
+              <input
+                ref={chatInputRef}
+                type="text"
+                placeholder="Type a message..."
+                value={inputValue}
+                onChange={(e) => setInputValue(e.target.value)}
+                maxLength={1000}
+                autoComplete="off"
+                aria-label="Your message"
+              />
+              <button
+                type="submit"
+                disabled={isLoading || !inputValue.trim()}
+                aria-label="Send message"
+              >
+                <ArrowUp size={20} strokeWidth={2.6} />
+              </button>
+            </form>
+          </>
+        )}
+      </section>
+    </div>
   );
 }

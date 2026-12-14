@@ -11,7 +11,7 @@ import Assistant from "@/components/Assistant";
 import Contact from "@/components/Contact";
 import Footer from "@/components/Footer";
 import ChatWidget from "@/components/ChatWidget";
-import CursorTrail from "@/components/CursorTrail";
+import LiquidPointer from "@/components/pointer/LiquidPointer";
 import LiquidJump from "@/components/LiquidJump";
 
 export default function Home() {
@@ -30,7 +30,7 @@ export default function Home() {
       <Contact />
       <Footer />
       <ChatWidget />
-      <CursorTrail />
+      <LiquidPointer />
       <LiquidJump />
     </main>
   );

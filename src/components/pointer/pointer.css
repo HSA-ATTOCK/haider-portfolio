@@ -1,0 +1,31 @@
+/* Set only while the drop itself is on screen */
+html.has-pointer,
+html.has-pointer *,
+html.has-pointer *::before,
+html.has-pointer *::after {
+  cursor: none !important;
+}
+
+.pointer {
+  position: fixed;
+  inset: 0;
+  z-index: 200;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+  /* Keeps it moving on top while the colours of the site change */
+  view-transition-name: pointer;
+}
+
+::view-transition-group(pointer) {
+  z-index: 10;
+  animation: none;
+}
+
+::view-transition-old(pointer) {
+  display: none;
+}
+
+::view-transition-new(pointer) {
+  animation: none;
+}
