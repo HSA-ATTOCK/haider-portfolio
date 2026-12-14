@@ -23,11 +23,14 @@ import {
   MessageCircle,
   AlignLeft,
   KeyRound,
+  Network,
+  Dumbbell,
   type LucideIcon,
 } from "lucide-react";
 import AppLayers from "./AppLayers";
 import ProjectRing from "./ProjectRing";
 import RevealOnScroll from "./RevealOnScroll";
+import Showcase from "./showcase/Showcase";
 
 type Category =
   | "Featured"
@@ -50,6 +53,38 @@ type Project = {
 };
 
 const projects: Project[] = [
+  {
+    title: "Baba",
+    subtitle: "AI Agent Platform",
+    desc: "A team of 14 AI specialists behind one conversation. Baba plans the job, builds websites, apps, reports and emails, connects to business tools and databases, and asks for approval before anything sensitive.",
+    tags: [
+      "Multi-agent orchestration",
+      "Vector search",
+      "Human-in-the-loop",
+      "OAuth 2.0",
+      "Infrastructure as code",
+    ],
+    live: "https://baba.smartbaba.com",
+    icon: Network,
+    category: "AI & Automation",
+    featured: true,
+  },
+  {
+    title: "FitAI Coach",
+    subtitle: "AI Fitness App",
+    desc: "A fitness app with an AI coach, guided workouts, meal logging from photos and progress charts. It installs on a phone and works offline.",
+    tags: [
+      "Multimodal AI",
+      "Offline-first",
+      "WebAssembly",
+      "Service workers",
+      "Web push",
+    ],
+    live: "https://fit.haidersajjad.com",
+    icon: Dumbbell,
+    category: "AI & Automation",
+    featured: true,
+  },
   {
     title: "AI Financial Risk Analyzer",
     desc: "An AI-powered financial analysis system that processes historical bank statements, extracts and analyzes key financial data, evaluates credit and financial risk, and generates structured assessments with recommended credit limits and actionable insights.",
@@ -345,6 +380,8 @@ export default function Projects() {
             apps, and design work.
           </p>
         </RevealOnScroll>
+
+        <Showcase />
 
         <RevealOnScroll
           delay={0.1}
